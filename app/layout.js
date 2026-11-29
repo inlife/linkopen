@@ -1,21 +1,22 @@
 import './globals.css'
-import { Space_Grotesk, JetBrains_Mono } from 'next/font/google'
+import { Big_Shoulders, Public_Sans } from 'next/font/google'
 import SiteAnalytics from 'components/site-analytics'
+import Reveal from 'components/reveal'
 
 // Self-hosted at build time by next/font: no render-blocking request to Google.
-// globals.css maps these variables to font-display / font-mono.
-const spaceGrotesk = Space_Grotesk({
+// globals.css maps these variables to font-display / font-sans.
+const bigShoulders = Big_Shoulders({
   subsets: ['latin'],
-  weight: '700',
+  weight: '800',
   display: 'swap',
-  variable: '--font-space-grotesk',
+  variable: '--font-big-shoulders',
 })
 
-const jetbrainsMono = JetBrains_Mono({
+const publicSans = Public_Sans({
   subsets: ['latin'],
-  weight: ['400', '500'],
+  weight: ['400', '600'],
   display: 'swap',
-  variable: '--font-jetbrains-mono',
+  variable: '--font-public-sans',
 })
 
 export const metadata = {
@@ -74,27 +75,21 @@ export const metadata = {
 export const viewport = {
   width: 'device-width',
   initialScale: 1.0,
+  themeColor: '#133621',
 }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className={`${bigShoulders.variable} ${publicSans.variable}`}>
       <head>
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="HandheldFriendly" content="True" />
         <meta property="fb:admins" content="100000470641337" />
         <meta property="fb:profile_id" content="100000470641337" />
-
-        {/* Satoshi comes from Fontshare. Its license (ITF FFL) allows self-hosting on
-            our own site but not distributing the files through a public repository,
-            so the font files stay on Fontshare instead of in this repo. */}
-        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
-        <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
-
       </head>
-      <body className="antialiased" suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <SiteAnalytics />
+        <Reveal />
         {children}
       </body>
     </html>

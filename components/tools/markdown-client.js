@@ -74,90 +74,68 @@ export default function MarkdownClient() {
     }, [finalUrl, finalLabel])
 
     return (
-        <div className="space-y-6">
-            {/* Inputs */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-zinc-800 border border-zinc-800">
-                <div className="bg-zinc-950 p-5">
-                    <label htmlFor="md-url" className="font-mono text-[11px] uppercase tracking-widest text-zinc-400 block mb-2">
-                        URL
-                    </label>
+        <div data-ui className="bg-deep p-5 sm:p-8">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-6">
+                <div className="md:col-span-7">
+                    <label htmlFor="md-url" className="field-label">Link</label>
                     <input
                         id="md-url"
                         type="text"
+                        inputMode="url"
                         autoCapitalize="off"
                         autoComplete="off"
                         autoCorrect="off"
                         spellCheck="false"
                         value={url}
                         onChange={e => setUrl(e.target.value)}
-                        placeholder="https://example.com or slack://channel?team=..."
-                        className="w-full bg-zinc-900 border border-zinc-600 text-white font-mono text-base sm:text-sm px-4 py-3 rounded-none placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                        placeholder="https://example.com or slack://channel?team=…"
+                        className="field"
                     />
                 </div>
-                <div className="bg-zinc-950 p-5">
-                    <label htmlFor="md-label" className="font-mono text-[11px] uppercase tracking-widest text-zinc-400 block mb-2">
-                        Label (visible text)
-                    </label>
+                <div className="md:col-span-5">
+                    <label htmlFor="md-label" className="field-label">Text people see</label>
                     <input
                         id="md-label"
                         type="text"
                         value={label}
                         onChange={e => setLabel(e.target.value)}
                         placeholder="Project notes"
-                        className="w-full bg-zinc-900 border border-zinc-600 text-white font-mono text-base sm:text-sm px-4 py-3 rounded-none placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                        className="field"
                     />
                 </div>
             </div>
 
-            {/* Custom-scheme toggle */}
             {isCustomScheme && (
-                <div className="bg-zinc-950 border border-emerald-900/40 p-4 sm:p-5 flex items-center justify-between gap-4">
-                    <div>
-                        <div className="text-white font-bold text-sm mb-1">
-                            This is a <code className="text-emerald-500 font-mono">{detectedScheme}:</code> link
-                        </div>
-                        <p className="text-zinc-400 text-sm leading-relaxed max-w-[55ch]">
-                            Notion, Gmail, GitHub and most wikis will drop it. Switch this on to use an https version instead.
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={() => setUseShortlink(!useShortlink)}
-                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-sm transition-colors focus:outline-none ${
-                            useShortlink ? 'bg-emerald-500' : 'bg-zinc-600'
-                        }`}
-                        role="switch"
-                        aria-checked={useShortlink}
-                        aria-label="Use an https version"
-                    >
-                        <span className={`inline-block h-3.5 w-3.5 transform rounded-sm bg-white transition-transform ${
-                            useShortlink ? 'translate-x-[18px]' : 'translate-x-[3px]'
-                        }`} />
-                    </button>
-                </div>
+                <label className="check mt-6">
+                    <input
+                        type="checkbox"
+                        checked={useShortlink}
+                        onChange={() => setUseShortlink(!useShortlink)}
+                    />
+                    <span>
+                        <span className="block font-semibold">Use an https version of this <code className="bg-ground px-1">{detectedScheme}:</code> link</span>
+                        <span className="block text-small mt-0.5 text-soft max-w-[60ch]">Notion, Gmail, GitHub and most wikis drop {detectedScheme}: links. The https version stays clickable and opens the same app.</span>
+                    </span>
+                </label>
             )}
 
-            {/* Output tiles */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-zinc-800">
-                {formats.length === 0 && (
-                    <div className="bg-zinc-950 p-8 text-center text-zinc-400 sm:col-span-2">
-                        Type a URL to see the formats.
-                    </div>
+            <div className="mt-8">
+                {formats.length === 0 ? (
+                    <p className="output" data-empty="true">Type a link above to see it in each format.</p>
+                ) : (
+                    <ul className="grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-8">
+                        {formats.map(f => (
+                            <li key={f.id} className={f.id === 'plain' ? 'lg:col-span-2' : ''}>
+                                <div className="flex items-end justify-between gap-4 mb-3">
+                                    <span className="field-label mb-0" id={`md-out-${f.id}`}>{f.name}</span>
+                                    <CopyButton value={f.value} describedBy={`md-out-${f.id}`} />
+                                </div>
+                                <code className="output">{f.value}</code>
+                                <p className="field-hint">{f.hint}</p>
+                            </li>
+                        ))}
+                    </ul>
                 )}
-                {formats.map(f => (
-                    <div key={f.id} className={`bg-zinc-950 p-5 ${f.id === 'plain' ? 'sm:col-span-2' : ''}`}>
-                        <div className="flex items-center justify-between mb-3">
-                            <span className="font-mono text-[11px] uppercase tracking-widest text-zinc-400">
-                                {f.name}
-                            </span>
-                            <CopyButton value={f.value} />
-                        </div>
-                        <code className="block font-mono text-xs text-emerald-500 break-all whitespace-pre-wrap mb-2">
-                            {f.value}
-                        </code>
-                        <p className="text-zinc-400 text-sm leading-relaxed">{f.hint}</p>
-                    </div>
-                ))}
             </div>
         </div>
     )

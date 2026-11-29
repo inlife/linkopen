@@ -1,30 +1,27 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-// Reusable copy-to-clipboard button. Defaults to compact size for use inside
-// output tiles; pass size="lg" for the primary CTA style.
+// Copy-to-clipboard button in the site's primary style. The default size="sm"
+// sits beside an output; any other size gives a full-size button. describedBy
+// points at the output's visible label, so it's announced as "Copy, Markdown".
 
-export default function CopyButton({ value, label = 'Copy', size = 'sm', className = '', disabled = false }) {
-    const [text, setText] = useState(label)
+export default function CopyButton({ value, label = 'Copy', size = 'sm', className = '', disabled = false, describedBy }) {
+    const [state, setState] = useState('idle') // idle | copied | failed
+    const timer = useRef(null)
+
+    useEffect(() => () => clearTimeout(timer.current), [])
 
     const handleClick = async () => {
         if (!value) return
         try {
             await navigator.clipboard.writeText(value)
-            setText('Copied')
-            setTimeout(() => setText(label), 2000)
+            setState('copied')
         } catch {
-            setText('Failed')
-            setTimeout(() => setText(label), 2000)
+            setState('failed')
         }
-    }
-
-    const base = 'bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 font-display font-bold tracking-wider uppercase transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-500'
-    const sizes = {
-        sm: 'py-2 px-3 text-[11px]',
-        md: 'py-3 px-5 text-xs',
-        lg: 'py-4 px-6 text-sm',
+        clearTimeout(timer.current)
+        timer.current = setTimeout(() => setState('idle'), 2000)
     }
 
     return (
@@ -32,9 +29,21 @@ export default function CopyButton({ value, label = 'Copy', size = 'sm', classNa
             type="button"
             onClick={handleClick}
             disabled={disabled || !value}
-            className={`${base} ${sizes[size] || sizes.sm} ${className}`}
+            aria-describedby={describedBy}
+            className={`btn btn-primary ${size === 'sm' ? 'btn-sm' : ''} ${className}`}
         >
-            {text}
+            {state === 'copied' ? (
+                <>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.75" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                    Copied
+                </>
+            ) : state === 'failed' ? 'Couldn’t copy' : (
+                <>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" aria-hidden="true"><rect x="8" y="8" width="12" height="12" /><path d="M16 8V4H4v12h4" /></svg>
+                    {label}
+                </>
+            )}
+            <span className="sr-only" aria-live="polite">{state === 'copied' ? 'Copied to the clipboard' : ''}</span>
         </button>
     )
 }

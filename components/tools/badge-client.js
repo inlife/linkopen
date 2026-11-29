@@ -41,25 +41,19 @@ export default function BadgeClient() {
     ]
 
     return (
-        <div className="space-y-6">
-            {/* Inputs */}
-            <div className="bg-zinc-950 border border-zinc-800 p-5 sm:p-6 space-y-5">
+        <div data-ui className="bg-deep p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8">
+            <div className="lg:col-span-5 min-w-0 grid gap-6 content-start">
                 <div>
-                    <div className="flex items-center justify-between gap-4 mb-2">
-                        <label htmlFor="badge-url" className="font-mono text-[11px] uppercase tracking-widest text-zinc-400">
-                            App link
-                        </label>
-                        <button
-                            type="button"
-                            onClick={() => setUrl(EXAMPLE)}
-                            className="font-mono text-[11px] uppercase tracking-widest text-emerald-500 hover:text-emerald-400 transition-colors"
-                        >
+                    <div className="flex items-end justify-between gap-4 mb-2.5">
+                        <label htmlFor="badge-url" className="field-label mb-0">App link</label>
+                        <button type="button" onClick={() => setUrl(EXAMPLE)} className="link font-semibold text-small">
                             Use an example
                         </button>
                     </div>
                     <input
                         id="badge-url"
                         type="text"
+                        inputMode="url"
                         autoCapitalize="off"
                         autoComplete="off"
                         autoCorrect="off"
@@ -68,86 +62,76 @@ export default function BadgeClient() {
                         onChange={e => setUrl(e.target.value)}
                         placeholder="vscode://vscode.git/clone?url=…"
                         aria-describedby="badge-url-status"
-                        className="w-full bg-zinc-900 border border-zinc-600 text-white font-mono text-base sm:text-sm px-4 py-3 rounded-none placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                        aria-invalid={!!error}
+                        className="field"
                     />
-                    <p id="badge-url-status" role="status" className={`mt-1.5 text-sm leading-relaxed ${error ? 'text-red-400' : 'text-zinc-400'}`}>
+                    <p id="badge-url-status" role="status" className={`field-hint ${error ? 'font-semibold text-ink' : ''}`}>
                         {error || 'A vscode://, obsidian://, slack:// or other app link.'}
                     </p>
                 </div>
 
                 <div>
-                    <label htmlFor="badge-choice" className="font-mono text-[11px] uppercase tracking-widest text-zinc-400 block mb-2">
-                        Badge
-                    </label>
-                    <p className="text-zinc-400 text-sm leading-relaxed mb-2">
-                        Auto picks the badge from the link’s scheme.
-                    </p>
+                    <label htmlFor="badge-choice" className="field-label">Badge</label>
                     <select
                         id="badge-choice"
                         value={choice}
                         onChange={e => setChoice(e.target.value)}
-                        className="w-full sm:w-auto bg-zinc-900 border border-zinc-600 text-white font-mono text-base sm:text-sm px-4 py-3 rounded-none focus:outline-none focus:border-emerald-500 transition-colors"
+                        aria-describedby="badge-choice-hint"
+                        className="field"
                     >
                         <option value="auto">Auto ({badgeAlt(autoBadge)})</option>
                         {BADGES.map(b => (
                             <option key={b.id} value={b.id}>{badgeAlt(b)}</option>
                         ))}
                     </select>
+                    <p id="badge-choice-hint" className="field-hint">Auto picks the badge from the link’s scheme.</p>
                 </div>
-            </div>
 
-            {result.keptByGitHub && (
-                <div className="bg-zinc-950 border border-emerald-900/40 p-4 sm:p-5">
-                    <div className="text-white font-bold text-sm mb-1">
-                        GitHub keeps <code className="text-emerald-500 font-mono">{result.scheme}:</code> links
+                {result.keptByGitHub && (
+                    <div className="bg-ground p-4 sm:p-5">
+                        <div className="font-semibold">
+                            GitHub keeps <code>{result.scheme}:</code> links
+                        </div>
+                        <p className="mt-1 text-small text-soft">
+                            You can put this link in your README as it is. The badge below works too
+                            {result.type === '0' ? ', but it opens a LinkOpen page that asks people to confirm before going to the site.' : '.'}
+                        </p>
                     </div>
-                    <p className="text-zinc-400 text-sm leading-relaxed max-w-[60ch]">
-                        You can put this link in your README as it is. The badge below works too
-                        {result.type === '0' ? ', but it opens a LinkOpen page that asks people to confirm before going to the site.' : '.'}
-                    </p>
-                </div>
-            )}
-
-            {/* Preview */}
-            <div className="border border-zinc-800">
-                <div className="bg-zinc-950 px-5 sm:px-6 pt-5 pb-3">
-                    <span className="font-mono text-[11px] uppercase tracking-widest text-zinc-400">
-                        Preview{link ? ', click to try the link' : ''}
-                    </span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2">
-                    {[
-                        { id: 'light', label: 'Light theme', className: 'bg-white text-zinc-600' },
-                        { id: 'dark', label: 'Dark theme', className: 'bg-[#0d1117] text-zinc-400' },
-                    ].map(theme => (
-                        <div key={theme.id} className={`${theme.className} px-5 sm:px-6 py-6 flex items-center justify-between gap-4`}>
-                            {link ? (
-                                <a href={link} target="_blank" rel="noopener noreferrer" data-preview={theme.id}>
-                                    <img src={previewSrc} alt={badgeAlt(badge)} height="20" className="block h-5 w-auto" />
-                                </a>
-                            ) : (
-                                <img src={previewSrc} alt={badgeAlt(badge)} height="20" className="block h-5 w-auto opacity-60" data-preview={theme.id} />
-                            )}
-                            <span className="font-mono text-[11px] uppercase tracking-widest">{theme.label}</span>
-                        </div>
-                    ))}
-                </div>
+                )}
             </div>
 
-            {/* Output */}
-            <div className="grid grid-cols-1 gap-px bg-zinc-800 border border-zinc-800">
+            <div className="lg:col-span-7 min-w-0 grid gap-8 content-start">
+                <div>
+                    <div className="field-label">Preview{link ? ': click it to try the link' : ''}</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2">
+                        {[
+                            { id: 'light', label: 'Light theme', className: 'bg-white text-[#59636e]' },
+                            { id: 'dark', label: 'Dark theme', className: 'bg-[#0d1117] text-[#9198a1]' },
+                        ].map(theme => (
+                            <div key={theme.id} className={`${theme.className} px-5 py-6 flex items-center justify-between gap-4`}>
+                                {link ? (
+                                    <a href={link} target="_blank" rel="noopener noreferrer" data-preview={theme.id}>
+                                        <img src={previewSrc} alt={badgeAlt(badge)} height="20" className="block h-5 w-auto" />
+                                    </a>
+                                ) : (
+                                    <img src={previewSrc} alt={badgeAlt(badge)} height="20" className="block h-5 w-auto opacity-60" data-preview={theme.id} />
+                                )}
+                                <span className="text-small">{theme.label}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
                 {outputs.map(o => (
-                    <div key={o.id} className="bg-zinc-950 p-5 sm:p-6">
-                        <div className="flex items-center justify-between mb-3">
-                            <span className="font-mono text-[11px] uppercase tracking-widest text-zinc-400">
-                                {o.name}
-                            </span>
-                            <CopyButton value={o.value} disabled={!o.value} />
+                    <div key={o.id}>
+                        <div className="flex items-end justify-between gap-4 mb-3">
+                            <span className="field-label mb-0" id={`badge-out-${o.id}`}>{o.name}</span>
+                            <CopyButton value={o.value} disabled={!o.value} describedBy={`badge-out-${o.id}`} />
                         </div>
-                        <code data-output={o.id} className="block font-mono text-xs text-emerald-500 break-all whitespace-pre-wrap min-h-[1.5em] mb-2">
-                            {o.value || <span className="text-zinc-400">Paste an app link above</span>}
+                        <code data-output={o.id} className="output" data-empty={!o.value}>
+                            {o.value || 'Paste an app link on the left.'}
                         </code>
-                        <p className="text-zinc-400 text-sm leading-relaxed">{o.hint}</p>
+                        <p className="field-hint">{o.hint}</p>
                     </div>
                 ))}
             </div>

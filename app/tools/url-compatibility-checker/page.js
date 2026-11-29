@@ -1,6 +1,7 @@
 import ToolShell from 'components/tools/tool-shell'
 import Faq from 'components/tools/faq'
 import CheckerClient from 'components/tools/checker-client'
+import DocSection from 'components/doc-section'
 import { PLATFORMS, check } from 'utils/data/platform-rules'
 
 export const metadata = {
@@ -41,11 +42,24 @@ const MATRIX_SCHEMES = [
     ['mailto', 'mailto:'],
 ]
 
-const SYMBOLS = {
-    works: { mark: '✓', cls: 'text-emerald-500' },
-    partial: { mark: '~', cls: 'text-amber-400' },
-    broken: { mark: '✕', cls: 'text-red-400' },
-    unknown: { mark: '?', cls: 'text-zinc-400' },
+// Drawn marks, so the matrix reads the same in every font, with a word for screen readers
+const MARKS = {
+    works: { label: 'stays clickable', cls: 'text-ground', path: 'm5 12.5 4.5 4.5L19 7.5' },
+    partial: { label: 'depends', cls: 'text-paper-soft', path: 'M5 12h14' },
+    broken: { label: 'plain text', cls: 'text-night', path: 'M6 6l12 12M18 6 6 18' },
+    unknown: { label: 'unknown', cls: 'text-paper-soft', path: 'M12 17h.01M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6' },
+}
+
+function Mark({ status, labelled = true }) {
+    const m = MARKS[status]
+    return (
+        <>
+            <svg className={`inline-block w-6 h-6 ${m.cls}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square" aria-hidden="true">
+                <path d={m.path} />
+            </svg>
+            {labelled && <span className="sr-only">{m.label}</span>}
+        </>
+    )
 }
 
 export default function UrlCompatibilityCheckerPage() {
@@ -69,92 +83,80 @@ export default function UrlCompatibilityCheckerPage() {
     return (
         <ToolShell
             slug="url-compatibility-checker"
-            eyebrow="Checker"
             title="URL Compatibility Checker"
             intro="Paste a link to see which apps will keep it clickable and which will turn it into plain text."
+            tool={<CheckerClient />}
         >
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppLd) }}
             />
 
-            <section className="py-10">
-                <CheckerClient />
-            </section>
-
-            <section className="border-t border-zinc-800 py-10">
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight mb-4">
-                    Why these links break
-                </h2>
-                <p className="text-zinc-300 leading-relaxed max-w-[60ch] mb-4">
-                    A link like <code className="font-mono text-sm text-zinc-300">slack://channel?team=T0001&amp;id=C0001</code> is fine as far as your computer is concerned. Click it and the OS opens Slack. The trouble is the step before the click. Notion, Gmail, GitHub and most wikis check every link you paste against a short list of allowed schemes, usually just <code className="font-mono text-sm text-zinc-300">http</code>, <code className="font-mono text-sm text-zinc-300">https</code> and <code className="font-mono text-sm text-zinc-300">mailto</code>. Anything else keeps its text and loses the link.
+            <DocSection id="why" title="Why these links break">
+                <p>
+                    A link like <code>slack://channel?team=T0001&amp;id=C0001</code> is fine as far as your computer is concerned. Click it and the OS opens Slack. The trouble is the step before the click. Notion, Gmail, GitHub and most wikis check every link you paste against a short list of allowed schemes, usually just <code>http</code>, <code>https</code> and <code>mailto</code>. Anything else keeps its text and loses the link.
                 </p>
-                <p className="text-zinc-300 leading-relaxed max-w-[60ch]">
+                <p>
                     They do this on purpose. An unknown scheme could launch any app on the reader’s machine, so blocking them is the safe default.
                 </p>
-            </section>
+            </DocSection>
 
-            <section className="border-t border-zinc-800 py-10">
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight mb-4">
-                    Ways around it
-                </h2>
-                <ol className="text-zinc-300 leading-relaxed max-w-[60ch] space-y-3 list-decimal list-inside">
+            <DocSection id="fixes" title="Ways around it" ground="main">
+                <ol>
                     <li>
-                        <span className="text-zinc-300">Check whether the app has an https version.</span> Several do: <code className="font-mono text-sm text-zinc-300">zoom.us/j/…</code> for Zoom, <code className="font-mono text-sm text-zinc-300">teams.microsoft.com/l/…</code> for Teams, <code className="font-mono text-sm text-zinc-300">wa.me/…</code> for WhatsApp, and Slack’s "Copy link". Use those when you can.
+                        <span className="ui">Check whether the app has an https version.</span> Several do: <code>zoom.us/j/…</code> for Zoom, <code>teams.microsoft.com/l/…</code> for Teams, <code>wa.me/…</code> for WhatsApp, and Slack’s “Copy link”. Use those when you can.
                     </li>
                     <li>
-                        <span className="text-zinc-300">In Obsidian or other Markdown tools,</span> write it as <code className="font-mono text-sm text-zinc-300">[label](scheme://…)</code> rather than pasting the bare URL. Some renderers will then keep it.
+                        <span className="ui">In Obsidian or other Markdown tools,</span> write it as <code>[label](scheme://…)</code> rather than pasting the bare URL. Some renderers will then keep it.
                     </li>
                     <li>
-                        <span className="text-zinc-300">Otherwise, wrap it.</span> <a href="/" className="text-emerald-500 hover:text-emerald-400">LinkOpen</a> turns the custom-scheme URL into an https link. The original is encoded in the link itself, and opening it sends the browser on to the app.
+                        <span className="ui">Otherwise, wrap it.</span> <a href="/">LinkOpen</a> turns the custom-scheme URL into an https link. The original is encoded in the link itself, and opening it sends the browser on to the app.
                     </li>
                 </ol>
-            </section>
+            </DocSection>
 
-            <section className="border-t border-zinc-800 py-10">
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight mb-4">
-                    Which apps keep which links
-                </h2>
-                <p className="text-zinc-400 text-sm mb-6 max-w-[60ch]">
-                    <span className="text-emerald-500">✓</span> stays clickable, <span className="text-amber-400">~</span> depends on how it’s written, <span className="text-red-400">✕</span> ends up as plain text. Apps change their link handling from time to time, so treat this as a starting point. If something here is wrong, <a href="/contact" className="text-emerald-500 hover:text-emerald-400">let us know</a>.
-                </p>
-                <div className="overflow-x-auto border border-zinc-800">
-                    <table className="w-full font-mono text-xs">
-                        <thead>
-                            <tr className="bg-zinc-900 text-zinc-400 uppercase tracking-widest text-[11px]">
-                                <th className="text-left p-3 border-b border-zinc-800">Scheme</th>
-                                {PLATFORMS.map(p => (
-                                    <th key={p.id} className="text-center p-3 border-b border-l border-zinc-800">
-                                        {p.name}
-                                    </th>
-                                ))}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {matrix.map(row => (
-                                <tr key={row.scheme} className="border-b border-zinc-900">
-                                    <td className="p-3 text-emerald-500 whitespace-nowrap">{row.display}</td>
-                                    {row.cells.map(c => {
-                                        const s = SYMBOLS[c.status]
-                                        return (
-                                            <td key={c.platform.id} className="text-center p-3 border-l border-zinc-800/60">
-                                                <span className={`text-base font-bold ${s.cls}`}>{s.mark}</span>
-                                            </td>
-                                        )
-                                    })}
+            <section aria-labelledby="matrix-title" className="ground-paper py-20 sm:py-32">
+                <div className="frame">
+                    <h2 id="matrix-title" className="display text-head">Which apps keep which links</h2>
+                    <p className="mt-8 max-w-[62ch]" data-rise>
+                        <span className="inline-flex align-middle"><Mark status="works" labelled={false} /></span> stays clickable, <span className="inline-flex align-middle"><Mark status="partial" labelled={false} /></span> depends on how it’s written, <span className="inline-flex align-middle"><Mark status="broken" labelled={false} /></span> ends up as plain text. Apps change their link handling from time to time, so treat this as a starting point. If something here is wrong, <a href="/contact" className="link">let us know</a>.
+                    </p>
+                    <div className="relative mt-10 overflow-x-auto" data-rise>
+                        {/* On a phone the platform names stand on end so all eight columns fit */}
+                        <table className="data-table [&_td]:px-1 md:[&_td]:px-4">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Scheme</th>
+                                    {PLATFORMS.map(p => (
+                                        <th key={p.id} scope="col" className="text-center px-1 md:px-4">
+                                            <span className="inline-block [writing-mode:vertical-rl] rotate-180 md:[writing-mode:horizontal-tb] md:rotate-0 whitespace-nowrap">{p.name}</span>
+                                        </th>
+                                    ))}
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {matrix.map(row => (
+                                    <tr key={row.scheme}>
+                                        <th scope="row" className="whitespace-nowrap px-2 md:px-4"><code>{row.display}</code></th>
+                                        {row.cells.map(c => (
+                                            <td key={c.platform.id} className="text-center align-middle">
+                                                <Mark status={c.status} />
+                                            </td>
+                                        ))}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                    <dl className="mt-14 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
+                        {PLATFORMS.map(p => (
+                            <div key={p.id} data-rise>
+                                <dt className="font-semibold">{p.name}</dt>
+                                <dd className="mt-1 max-w-[52ch] text-paper-soft">{p.notes}</dd>
+                            </div>
+                        ))}
+                    </dl>
                 </div>
-                <dl className="mt-8 space-y-4 max-w-[60ch]">
-                    {PLATFORMS.map(p => (
-                        <div key={p.id}>
-                            <dt className="text-white text-sm font-bold">{p.name}</dt>
-                            <dd className="text-zinc-400 text-sm leading-relaxed">{p.notes}</dd>
-                        </div>
-                    ))}
-                </dl>
             </section>
 
             <Faq items={FAQ_ITEMS} />
