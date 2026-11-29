@@ -1,7 +1,6 @@
 'use client'
 
-import Header from 'components/header'
-import Footer from 'components/footer'
+import PageShell from 'components/page-shell'
 import { useState } from 'react'
 
 export default function ContactPage() {
@@ -47,69 +46,59 @@ export default function ContactPage() {
         }
     }
 
-    const inputClass = "w-full bg-zinc-900 border border-zinc-600 text-white font-mono text-base sm:text-sm px-4 py-3 rounded-none placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+    const sending = status.type === 'loading'
 
     return (
-        <main className="min-h-[100dvh] flex flex-col">
-            <Header />
-
-            <div className="flex-1 max-w-2xl mx-auto w-full px-5">
-                <h1 className="text-4xl md:text-5xl tracking-tighter leading-none font-bold text-white pt-12 sm:pt-16 pb-8">
-                    Contact
-                </h1>
-
-                <form onSubmit={handleSubmit} className="border-t border-zinc-800 pt-8 space-y-5">
+        <PageShell
+            current="/contact"
+            crumbs={[{ href: '/', label: 'Home' }, { label: 'Contact' }]}
+            title="Contact"
+            intro="Found a bug, a link format that doesn’t work, or an app missing from the lists? Write here and it lands in the maintainer’s inbox."
+            aside={
+                <dl className="grid gap-5">
                     <div>
-                        <label htmlFor="name" className="block text-sm text-zinc-300 mb-2">Name</label>
-                        <input type="text" id="name" name="name" value={formData.name} onChange={handleChange} required className={inputClass} placeholder="Your name" />
+                        <dt className="text-soft text-small">Issues and code</dt>
+                        <dd><a href="https://github.com/inlife/linkopen" target="_blank" rel="noopener" className="link font-semibold">github.com/inlife/linkopen</a></dd>
                     </div>
                     <div>
-                        <label htmlFor="email" className="block text-sm text-zinc-300 mb-2">Email</label>
-                        <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} required className={inputClass} placeholder="you@example.com" />
+                        <dt className="text-soft text-small">Twitter / X</dt>
+                        <dd><a href="https://twitter.com/inlife360" target="_blank" rel="noopener" className="link font-semibold">@inlife360</a></dd>
                     </div>
-                    <div>
-                        <label htmlFor="subject" className="block text-sm text-zinc-300 mb-2">Subject</label>
-                        <input type="text" id="subject" name="subject" value={formData.subject} onChange={handleChange} className={inputClass} placeholder="Optional" />
+                </dl>
+            }
+            band={
+                <form onSubmit={handleSubmit} data-ui className="bg-deep p-5 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-6">
+                    <div className="md:col-span-6">
+                        <label htmlFor="name" className="field-label">Name</label>
+                        <input type="text" id="name" name="name" autoComplete="name" value={formData.name} onChange={handleChange} required className="field" placeholder="Your name" />
                     </div>
-                    <div>
-                        <label htmlFor="message" className="block text-sm text-zinc-300 mb-2">Message</label>
-                        <textarea id="message" name="message" value={formData.message} onChange={handleChange} required rows="6" className={`${inputClass} resize-none`} placeholder="Your message" />
+                    <div className="md:col-span-6">
+                        <label htmlFor="email" className="field-label">Email</label>
+                        <input type="email" id="email" name="email" autoComplete="email" value={formData.email} onChange={handleChange} required className="field" placeholder="you@example.com" aria-describedby="email-hint" />
+                        <p id="email-hint" className="field-hint">Only used to reply to you.</p>
                     </div>
-
-                    {status.message && (
-                        <div className={`text-sm font-mono py-2 ${
-                            status.type === 'success' ? 'text-emerald-500' :
-                            status.type === 'error' ? 'text-red-400' :
-                            'text-zinc-400'
-                        }`}>
-                            {status.message}
-                        </div>
-                    )}
-
-                    <button
-                        type="submit"
-                        disabled={status.type === 'loading'}
-                        className={`w-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-medium py-3 text-sm tracking-wide uppercase transition-colors ${
-                            status.type === 'loading' ? 'opacity-50 cursor-not-allowed' : ''
-                        }`}
-                    >
-                        {status.type === 'loading' ? 'SENDING...' : 'SEND MESSAGE'}
-                    </button>
+                    <div className="md:col-span-12">
+                        <label htmlFor="subject" className="field-label">Subject <span className="font-normal text-soft">(optional)</span></label>
+                        <input type="text" id="subject" name="subject" value={formData.subject} onChange={handleChange} className="field" placeholder="A link that doesn’t open" />
+                    </div>
+                    <div className="md:col-span-12">
+                        <label htmlFor="message" className="field-label">Message</label>
+                        <textarea id="message" name="message" value={formData.message} onChange={handleChange} required rows="6" className="field resize-y min-h-40" placeholder="What happened, and the link if there is one" />
+                    </div>
+                    <div className="md:col-span-12 flex flex-col sm:flex-row sm:items-center gap-4">
+                        <button type="submit" disabled={sending} className="btn btn-primary min-h-16 sm:min-w-56">
+                            {sending ? 'Sending…' : 'Send message'}
+                            {!sending && (
+                                <svg className="nudge" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                            )}
+                        </button>
+                        <p role="status" aria-live="polite" className={status.type === 'error' ? 'font-semibold' : ''}>
+                            {status.type === 'success' && 'Message sent. Thanks.'}
+                            {status.type === 'error' && status.message}
+                        </p>
+                    </div>
                 </form>
-
-                <section className="border-t border-zinc-800 mt-12 py-8 space-y-4">
-                    <div>
-                        <div className="text-sm text-zinc-300 mb-1">GitHub</div>
-                        <a href="https://github.com/inlife/linkopen" target="_blank" className="font-mono text-sm text-emerald-500 hover:text-emerald-400 transition-colors">github.com/inlife/spx</a>
-                    </div>
-                    <div>
-                        <div className="text-sm text-zinc-300 mb-1">Twitter / X</div>
-                        <a href="https://twitter.com/inlife360" target="_blank" className="font-mono text-sm text-emerald-500 hover:text-emerald-400 transition-colors">@inlife360</a>
-                    </div>
-                </section>
-            </div>
-
-            <Footer />
-        </main>
+            }
+        />
     )
 }

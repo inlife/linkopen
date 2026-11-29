@@ -1,55 +1,62 @@
-'use client'
-
 import Header from 'components/header'
 import Footer from 'components/footer'
-import GeoBg from 'components/geo-bg'
-import {useEffect, useState} from 'react'
-import {shouldCompress} from 'utils/codec'
-import {isOpenableUrl, isWebUrl} from 'utils/link-policy'
+import HomeHero from 'components/home-hero'
+import ToolRows from 'components/tool-rows'
+import { PastedDoc, ReadmeBadge } from 'components/home-fragments'
+
+const APPS = [
+    { app: 'Slack', scheme: 'slack://', opens: 'Channels, DMs and files' },
+    { app: 'Obsidian', scheme: 'obsidian://', opens: 'Notes, headings and blocks' },
+    { app: 'Zoom', scheme: 'zoommtg://', opens: 'Meetings, with the passcode' },
+    { app: 'Notion', scheme: 'notion://', opens: 'Pages in the desktop app' },
+    { app: 'Figma', scheme: 'figma://', opens: 'Files and single frames' },
+    { app: 'VS Code', scheme: 'vscode://', opens: 'Repos to clone, files to open' },
+    { app: 'Microsoft Teams', scheme: 'msteams://', opens: 'Chats, channels and calls' },
+    { app: 'Things', scheme: 'things:///', opens: 'New to-dos and lists' },
+    { app: 'Any other app', scheme: 'its-name://', opens: 'Whatever its links open' },
+]
+
+const STAGES = [
+    { grow: 1.3, time: 'A second', cls: 'bg-accent text-night', text: 'First, paste the app link into the box at the top of this page.' },
+    { grow: 1, time: 'Instantly', cls: 'bg-ink text-night', text: 'Then LinkOpen packs it into an https link, right in your browser.' },
+    { grow: 4, time: 'As long as you like', cls: 'bg-night text-ink', text: 'Next, share it: a Notion page, a README, an email, a chat. It never expires.' },
+    { grow: 1.5, time: 'Under a second', cls: 'bg-deep text-ink', text: 'Finally, someone clicks it, and the page hands the link to their app.' },
+]
+
+const FAQ = [
+    {
+        q: 'What is an app link?',
+        a: 'A link that starts with an app’s own name instead of https://, like slack://, obsidian:// or zoommtg://. Apps register these schemes so a link can open a channel, a note or a meeting in the app itself.',
+    },
+    {
+        q: 'Why do slack:// and obsidian:// links break in Notion?',
+        a: 'Notion, like most web apps, only keeps links that start with http, https, mailto or tel. A pasted slack:// or obsidian:// link loses its link and stays as plain text. LinkOpen wraps it in an https address that Notion accepts, and opening that address hands the original link to the app.',
+    },
+    {
+        q: 'What does the person who clicks it see?',
+        a: 'With “Open the app right away”, a LinkOpen page that opens the app at once. With “Ask first”, the same page with an Open link button. Links to websites always get the second kind, with the address shown, so nobody is sent to a site without seeing where.',
+    },
+    {
+        q: 'Does LinkOpen store my links?',
+        a: 'No. The app link is packed into the LinkOpen link itself, and there is no database behind it, so links never expire. It is compressed, not encrypted: anyone who has the link can read what’s inside. Shared-link pages don’t load Google Analytics, and Vercel Analytics records them with the link replaced by the app it opens, for example /s/obsidian.',
+    },
+    {
+        q: 'Is it free?',
+        a: 'Yes. No limits, no account, no paid plan. The code is open source under the MIT licence, on GitHub.',
+    },
+    {
+        q: 'How does the shortening work?',
+        a: 'Common pieces such as obsidian://open?vault= are swapped for single characters from a small dictionary, then the result is compressed with LZ-string into URL-safe text. When that wouldn’t make the link shorter, LinkOpen uses the plain form instead, and the checkbox says so.',
+    },
+]
+
+const Arrow = () => (
+    <svg className="nudge" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+)
 
 export default function HomePage() {
-    const [url, setUrl] = useState("")
-    const [type, setType] = useState("1")
-    const [compress, setCompress] = useState(true)
-    const [buttonText, setButtonText] = useState("COPY LINK")
-
-    // Prefill from /?url=<encoded link>&mode=manual (see /integrations).
-    // Read after mount so the page stays static and needs no Suspense boundary.
-    useEffect(() => {
-        const params = new URLSearchParams(window.location.search)
-        const prefill = params.get('url')
-        if (prefill) setUrl(prefill.trim())
-        if (params.get('mode') === 'manual') setType("0")
-    }, [])
-
-    // Links to websites always get a confirmation page (see utils/link-policy)
-    const isWeb = isWebUrl(url)
-    const linkType = isWeb ? "0" : type
-
-    const canCompress = url.length > 0 && shouldCompress(url, linkType).useCompression
-
-    const generateUrl = () => {
-        // A link without a scheme can't open anything (see utils/link-policy)
-        if (!isOpenableUrl(url)) {
-            setButtonText("START WITH AN APP, LIKE SLACK://")
-            setTimeout(() => setButtonText("COPY LINK"), 2500)
-            return
-        }
-        const origin = location.origin + '/'
-        let link
-        if (compress && canCompress) {
-            link = origin + 's/' + shouldCompress(url, linkType).compressed
-        } else {
-            link = origin + linkType + '/' + encodeURIComponent(url)
-        }
-        console.log('[info] created url', link)
-        navigator.clipboard.writeText(link)
-        setButtonText("COPIED")
-        setTimeout(() => setButtonText("COPY LINK"), 2500)
-    }
-
-    const marqueeText = "CUSTOM SCHEME \u2014 URL COMPRESSION \u2014 CLICKABLE LINKS \u2014 STATELESS ENCODING \u2014 NOTION \u2014 OBSIDIAN \u2014 SLACK \u2014 ZOOM \u2014 DEEP LINKING \u2014 "
-
     return (
         <main className="min-h-[100dvh] flex flex-col">
             {/* WebSite gives Google the site name; WebApplication describes the converter */}
@@ -80,274 +87,114 @@ export default function HomePage() {
                     ]),
                 }}
             />
-            {/* Hero zone — header + title + marquee share the geometric bg */}
-            <div className="relative overflow-hidden">
-                <GeoBg />
-                <div className="relative z-10">
-                    <Header />
 
-                    {/* Hero Banner */}
-                    <section className="w-full px-5 pt-12 sm:pt-20 pb-12 sm:pb-16">
-                        <div className="max-w-5xl mx-auto">
-                            <div className="flex items-center gap-3 mb-5">
-                                <span className="font-mono text-[11px] uppercase tracking-widest text-zinc-400 border border-zinc-600 px-2 py-0.5">Stateless</span>
-                                <span className="font-mono text-[11px] uppercase tracking-widest text-zinc-400 border border-zinc-600 px-2 py-0.5">v1.0</span>
-                                <span className="font-mono text-[11px] uppercase tracking-widest text-emerald-500 border border-emerald-800 px-2 py-0.5">Free</span>
-                            </div>
-                            <h1>
-                                <span className="block font-display text-6xl sm:text-8xl md:text-9xl font-bold text-white uppercase leading-[0.85] tracking-tighter">
-                                    Link<br className="sm:hidden" />Open
-                                </span>
-                                <span className="block font-mono text-xs sm:text-sm text-zinc-400 uppercase tracking-widest mt-5">
-                                    Make slack:// and obsidian:// links clickable
-                                </span>
-                            </h1>
-                        </div>
-                    </section>
-
-                    {/* Scrolling Marquee */}
-                    <div className="w-full border-t border-b border-zinc-800 overflow-hidden py-3" aria-hidden="true">
-                        <div className="animate-marquee whitespace-nowrap flex">
-                            <span className="font-display text-sm sm:text-base font-bold uppercase tracking-wide text-zinc-400 mx-0">
-                                {marqueeText}{marqueeText}
-                            </span>
-                        </div>
-                    </div>
-                </div>
+            <div className="ground-main">
+                <Header current="/" />
+                <HomeHero />
             </div>
 
-            {/* Numbered Tool Panels */}
-            <section className="w-full max-w-5xl mx-auto px-5 py-8 sm:py-12">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-zinc-800">
-
-                    {/* Panel 01 — Input */}
-                    <div className="bg-zinc-950 p-5 sm:p-6 md:col-span-2">
-                        <div className="flex items-baseline gap-3 mb-5">
-                            <span className="font-display text-4xl sm:text-5xl font-bold text-zinc-700" aria-hidden="true">01</span>
-                            <span className="font-display text-sm font-bold uppercase tracking-wider text-white">Input</span>
-                        </div>
-                        <label className="font-mono text-[11px] uppercase tracking-widest text-zinc-400 block mb-2">Custom Scheme URL</label>
-                        <input
-                            className="w-full bg-zinc-900 border border-zinc-600 text-white font-mono text-base sm:text-lg px-4 py-3.5 rounded-none placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
-                            autoCapitalize="off"
-                            autoComplete="off"
-                            autoCorrect="off"
-                            spellCheck="false"
-                            maxLength="256"
-                            onChange={e => setUrl(e.target.value.trim())}
-                            value={url}
-                            autoFocus={true}
-                            type="text"
-                            placeholder="slack://channel?team=T0..."
-                        />
-                        {/* Before/After readout */}
-                        <div className="mt-4 font-mono text-xs space-y-1 border-t border-zinc-800 pt-4">
-                            <div className="flex items-center gap-2">
-                                <span className="text-zinc-400 w-8 shrink-0">IN</span>
-                                <span className="text-zinc-400 truncate">{url || 'slack://channel/ABC123'}</span>
-                                <span className="text-red-400 text-[11px] ml-auto shrink-0">BROKEN</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <span className="text-zinc-400 w-8 shrink-0">OUT</span>
-                                <span className="text-white truncate">linkopen.app/s/...</span>
-                                <span className="text-emerald-500 text-[11px] ml-auto shrink-0">CLICKABLE</span>
-                            </div>
+            {/* Why: a pasted app link next to the same link through LinkOpen */}
+            <section aria-labelledby="why-title" className="ground-paper pt-28 sm:pt-44 pb-16 sm:pb-24">
+                <div className="frame grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-12 items-start">
+                    <div className="lg:col-span-6">
+                        <h2 id="why-title" className="display text-head">App links don’t survive a paste</h2>
+                        <p className="mt-8 max-w-[44ch]" data-rise style={{ '--i': 1 }}>
+                            Notion, GitHub, Gmail, Slack and most wikis only keep links that start with https or mailto. An obsidian:// or slack:// link loses its link and sits there as text.
+                        </p>
+                        <p className="mt-5 max-w-[44ch]" data-rise style={{ '--i': 2 }}>
+                            A LinkOpen link is a normal https link, so it stays clickable. Opening it hands the original link to the app.
+                        </p>
+                        <div className="mt-10" data-rise style={{ '--i': 3 }}>
+                            <a href="#converter" className="btn btn-ground">
+                                Make one now
+                                <Arrow />
+                            </a>
                         </div>
                     </div>
+                    {/* The doc is staged on a green field, so the white page reads as a page */}
+                    <div className="lg:col-span-6 bg-ground p-5 sm:p-10">
+                        <PastedDoc />
+                    </div>
+                </div>
+            </section>
 
-                    {/* Panel 02 — Options */}
-                    <div className="bg-zinc-950 p-5 sm:p-6">
-                        <div className="flex items-baseline gap-3 mb-5">
-                            <span className="font-display text-4xl sm:text-5xl font-bold text-zinc-700" aria-hidden="true">02</span>
-                            <span className="font-display text-sm font-bold uppercase tracking-wider text-white">Options</span>
+            {/* Which apps: a table of schemes, with a README badge as the picture */}
+            <section aria-labelledby="apps-title" className="ground-paper pt-16 sm:pt-24 pb-28 sm:pb-44">
+                <div className="frame">
+                    <h2 id="apps-title" className="display text-head lg:pl-[3vw]">Works with any app link</h2>
+                    <div className="mt-16 sm:mt-24 grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-14">
+                        <div className="lg:col-span-4 lg:self-end order-2 lg:order-1 bg-ground p-5 sm:p-8" data-rise>
+                            <ReadmeBadge />
                         </div>
-
-                        <label className="font-mono text-[11px] uppercase tracking-widest text-zinc-400 block mb-2">Auto-Redirect</label>
-                        <div className="flex items-center justify-between mb-4">
-                            <span className="text-xs text-zinc-400">{isWeb ? 'Website links always ask first' : 'Open link on visit'}</span>
-                            <button
-                                onClick={() => setType(type === "1" ? "0" : "1")}
-                                disabled={isWeb}
-                                className={`relative inline-flex h-5 w-9 items-center rounded-sm transition-colors focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed ${
-                                    linkType === "1" ? 'bg-emerald-500' : 'bg-zinc-600'
-                                }`}
-                                role="switch"
-                                aria-checked={linkType === "1"}
-                                aria-label="Auto-redirect"
-                            >
-                                <span className={`inline-block h-3.5 w-3.5 transform rounded-sm bg-white transition-transform ${
-                                    linkType === "1" ? 'translate-x-[18px]' : 'translate-x-[3px]'
-                                }`} />
-                            </button>
-                        </div>
-
-                        {canCompress && <>
-                            <label className="font-mono text-[11px] uppercase tracking-widest text-zinc-400 block mb-2">Compression</label>
-                            <div className="flex items-center justify-between mb-4">
-                                <span className="text-xs text-zinc-400">Stateless encoding</span>
-                                <button
-                                    onClick={() => setCompress(!compress)}
-                                    className={`relative inline-flex h-5 w-9 items-center rounded-sm transition-colors focus:outline-none ${
-                                        compress ? 'bg-emerald-500' : 'bg-zinc-600'
-                                    }`}
-                                    role="switch"
-                                    aria-checked={compress}
-                                >
-                                    <span className={`inline-block h-3.5 w-3.5 transform rounded-sm bg-white transition-transform ${
-                                        compress ? 'translate-x-[18px]' : 'translate-x-[3px]'
-                                    }`} />
-                                </button>
-                            </div>
-                        </>}
-
-                        <div className="mt-auto pt-2">
-                            <div className="font-mono text-[11px] text-zinc-400 flex justify-between">
-                                <span>MODE: {linkType === "1" ? "AUTO" : "MANUAL"}</span>
-                                <span>{canCompress && compress ? "LZ" : "RAW"}</span>
-                            </div>
+                        <div className="hidden lg:block lg:col-start-7 order-1 pt-2.5 font-semibold">Apps</div>
+                        <div className="lg:col-span-5 lg:col-start-8 order-1 lg:order-2">
+                            <ul>
+                                {APPS.map((a, i) => (
+                                    <li key={a.app} className={i % 4 === 0 && i ? 'mt-10' : i ? 'mt-1' : ''} data-rise>
+                                        <a
+                                            href="/tools/url-scheme-registry"
+                                            className="group grid grid-cols-[1fr_auto] sm:grid-cols-[10rem_1fr_auto] gap-x-4 gap-y-0.5 items-baseline py-2.5 -mx-3 px-3 hover:bg-paper-2 transition-colors"
+                                        >
+                                            <span className="font-semibold">{a.app}</span>
+                                            <span className="order-3 col-span-2 sm:order-none sm:col-span-1 text-paper-soft">{a.opens}</span>
+                                            <code className="order-2 sm:order-none text-ground text-right">{a.scheme}</code>
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                            <a href="/tools/url-scheme-registry" className="link font-semibold inline-flex items-center gap-2 mt-10">
+                                See the formats for each app
+                            </a>
                         </div>
                     </div>
                 </div>
+            </section>
 
-                {/* Full-width Output Panel */}
-                <div className="bg-zinc-950 border-t border-zinc-800 mt-px">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-zinc-800">
-                        <div className="bg-zinc-950 p-5 sm:p-6 md:col-span-2 flex items-center">
-                            <div className="flex items-baseline gap-3">
-                                <span className="font-display text-4xl sm:text-5xl font-bold text-zinc-700" aria-hidden="true">03</span>
-                                <div>
-                                    <span className="font-display text-sm font-bold uppercase tracking-wider text-white block">Output</span>
-                                    <span className="font-mono text-[11px] text-zinc-400 uppercase tracking-widest">Click to generate and copy to clipboard</span>
+            {/* How: the four stages as one bar, each as wide as it takes */}
+            <section aria-labelledby="how-title" className="ground-main py-28 sm:py-44">
+                <div className="frame">
+                    <h2 id="how-title" className="display text-head">Paste, share, open</h2>
+                    <ol data-ui className="mt-16 flex flex-col md:flex-row gap-1.5" aria-label="How a LinkOpen link works">
+                        {STAGES.map((s, i) => (
+                            <li key={s.time} className="md:min-w-[12%] flex flex-col" style={{ flexGrow: s.grow, flexBasis: 0, '--i': i, '--g': s.grow }} data-rise>
+                                {/* On phones the bar stands up: each block keeps its share as height */}
+                                <div className={`${s.cls} h-[calc(var(--g)*3.5rem+2.5rem)] md:h-[22vh] md:min-h-44 p-5 text-lead font-semibold`}>
+                                    {s.time}
                                 </div>
+                                <p className="mt-4 max-w-[24ch] pr-2">{s.text}</p>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            </section>
+
+            {/* More tools: one row each, hung from one axis, with a piece of the tool beside it */}
+            <section aria-labelledby="tools-title" className="ground-main pb-28 sm:pb-44">
+                <div className="frame">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-x-10">
+                        <h2 id="tools-title" className="display text-head md:col-start-5 md:col-span-8 max-w-[14ch] py-16 sm:py-28">More tools for app links</h2>
+                    </div>
+                    <ToolRows />
+                </div>
+            </section>
+
+            {/* Questions: every answer open, questions large on the left */}
+            <section aria-labelledby="faq-title" className="ground-paper py-28 sm:py-44">
+                <div className="frame">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-x-10">
+                        <h2 id="faq-title" className="md:col-span-6 text-lead font-semibold text-paper-soft">Questions</h2>
+                    </div>
+                    <dl className="mt-10 sm:mt-14 grid gap-14 sm:gap-20">
+                        {FAQ.map(item => (
+                            <div key={item.q} className="grid grid-cols-1 md:grid-cols-12 gap-x-10 gap-y-3" data-rise>
+                                <dt className="md:col-span-6 text-lead font-semibold max-w-[24ch]">{item.q}</dt>
+                                <dd className="md:col-span-5 md:col-start-8 max-w-[42ch] [overflow-wrap:anywhere]">{item.a}</dd>
                             </div>
-                        </div>
-                        <div className="bg-zinc-950 p-5 sm:p-6 flex items-center">
-                            <button
-                                className="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 font-display font-bold py-4 text-sm tracking-wider uppercase transition-all"
-                                onClick={generateUrl}
-                            >
-                                {buttonText}
-                            </button>
-                        </div>
-                    </div>
+                        ))}
+                    </dl>
                 </div>
             </section>
 
-            {/* Supported Schemes */}
-            <section className="w-full max-w-5xl mx-auto px-5 py-12 sm:py-16">
-                <div className="flex items-baseline gap-3 mb-8">
-                    <span className="font-display text-4xl sm:text-5xl font-bold text-zinc-700" aria-hidden="true">04</span>
-                    <span className="font-display text-sm font-bold uppercase tracking-wider text-white">Supported Schemes</span>
-                    <a href="/tools/url-scheme-registry" className="ml-auto font-mono text-[11px] uppercase tracking-widest text-emerald-500 hover:text-emerald-400 transition-colors">
-                        More apps →
-                    </a>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-px bg-zinc-800">
-                    {[
-                        { scheme: 'slack://', name: 'Slack', desc: 'Channel, DM and file links' },
-                        { scheme: 'obsidian://', name: 'Obsidian', desc: 'Vault, note, and Advanced URI links' },
-                        { scheme: 'zoommtg://', name: 'Zoom', desc: 'Meeting join links' },
-                        { scheme: 'notion://', name: 'Notion', desc: 'Page and database deep links' },
-                        { scheme: 'figma://', name: 'Figma', desc: 'File and prototype open links' },
-                        { scheme: '*://', name: 'Any Scheme', desc: 'Works with any custom protocol URL' },
-                    ].map(item => (
-                        <div key={item.scheme} className="bg-zinc-950 p-5 sm:p-6">
-                            <code className="font-mono text-emerald-500 text-sm block mb-2">{item.scheme}</code>
-                            <div className="text-white font-bold text-sm mb-1">{item.name}</div>
-                            <p className="text-zinc-400 text-sm leading-relaxed">{item.desc}</p>
-                        </div>
-                    ))}
-                </div>
-                <p className="mt-6 text-zinc-400 text-xs">
-                    Sharing notes from a vault? See <a href="/obsidian-links" className="text-emerald-500 hover:text-emerald-400">how to share Obsidian links</a>.
-                </p>
-            </section>
-
-            {/* How It Works */}
-            <section className="w-full max-w-5xl mx-auto px-5 py-12 sm:py-16 border-t border-zinc-800">
-                <div className="flex items-baseline gap-3 mb-8">
-                    <span className="font-display text-4xl sm:text-5xl font-bold text-zinc-700" aria-hidden="true">05</span>
-                    <span className="font-display text-sm font-bold uppercase tracking-wider text-white">How It Works</span>
-                </div>
-                <div className="space-y-6 max-w-2xl">
-                    <div className="flex gap-4">
-                        <span className="font-mono text-emerald-500 text-sm shrink-0">01</span>
-                        <div>
-                            <h3 className="text-white font-bold text-sm mb-1">Paste your custom scheme URL</h3>
-                            <p className="text-zinc-400 text-sm leading-relaxed">
-                                Enter any URL that uses a custom protocol like slack://, obsidian://, zoommtg://, or notion://.
-                                Web pages, email and most documentation tools only make web links clickable, so these
-                                end up as plain text.
-                            </p>
-                        </div>
-                    </div>
-                    <div className="flex gap-4">
-                        <span className="font-mono text-emerald-500 text-sm shrink-0">02</span>
-                        <div>
-                            <h3 className="text-white font-bold text-sm mb-1">Choose your redirect mode</h3>
-                            <p className="text-zinc-400 text-sm leading-relaxed">
-                                Auto-redirect opens the link immediately when someone clicks it. Manual mode shows
-                                a confirmation page first. Links to websites (http and https) always get the confirmation
-                                page. Compression uses LZ encoding to shorten the URL without a database.
-                            </p>
-                        </div>
-                    </div>
-                    <div className="flex gap-4">
-                        <span className="font-mono text-emerald-500 text-sm shrink-0">03</span>
-                        <div>
-                            <h3 className="text-white font-bold text-sm mb-1">Share the link</h3>
-                            <p className="text-zinc-400 text-sm leading-relaxed">
-                                Copy the generated https link and paste it where the original wouldn&rsquo;t work: Notion pages,
-                                Slack messages, emails, GitHub READMEs, wikis. Clicking it opens the original link in the app.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* FAQ */}
-            <section className="w-full max-w-5xl mx-auto px-5 py-12 sm:py-16 border-t border-zinc-800">
-                <div className="flex items-baseline gap-3 mb-8">
-                    <span className="font-display text-4xl sm:text-5xl font-bold text-zinc-700" aria-hidden="true">06</span>
-                    <span className="font-display text-sm font-bold uppercase tracking-wider text-white">FAQ</span>
-                </div>
-                <div className="space-y-3 max-w-2xl">
-                    {[
-                        {
-                            q: 'What is a custom scheme URL?',
-                            a: 'A custom scheme URL starts with something other than https://, like slack://, obsidian:// or zoommtg://. Apps register these schemes so a link can open a specific channel, note or meeting. Most websites, email clients and wikis only make web links clickable, so these show up as plain text.',
-                        },
-                        {
-                            q: 'Why do slack:// and obsidian:// links break in Notion?',
-                            a: 'Notion, like most web apps, only keeps links that start with http, https, mailto or tel. A pasted slack:// or obsidian:// link loses its link and stays as plain text. LinkOpen wraps it in an https address that Notion accepts, and opening that address hands the original link to the app.',
-                        },
-                        {
-                            q: 'Does LinkOpen store my URLs?',
-                            a: 'No. Your URL is compressed into the link itself, and there is no database behind it. Analytics don’t see it either: shared-link pages don’t load Google Analytics, and Vercel Analytics records them with the link replaced by the app it opens (for example /s/obsidian). The rest of the site uses both.',
-                        },
-                        {
-                            q: 'Is LinkOpen free?',
-                            a: 'Yes, LinkOpen is free and open source. There are no usage limits, no signup requirements, and no premium tiers. The source code is available on GitHub.',
-                        },
-                        {
-                            q: 'How does the compression work?',
-                            a: 'LinkOpen uses LZ-string compression with a custom dictionary of common URL patterns. The URL is first pattern-matched against known schemes, then compressed using LZ encoding, and finally made URL-safe. Nothing is looked up when the link is opened: the link itself carries the whole URL.',
-                        },
-                    ].map((faq, i) => (
-                        <details key={i} className="group border border-zinc-800">
-                            <summary className="flex items-center justify-between p-4 cursor-pointer">
-                                <span className="text-white text-sm font-medium pr-4">{faq.q}</span>
-                                <span className="font-mono text-zinc-400 text-xs group-open:rotate-45 transition-transform shrink-0">+</span>
-                            </summary>
-                            <div className="px-4 pb-4">
-                                <p className="text-zinc-400 text-sm leading-relaxed">{faq.a}</p>
-                            </div>
-                        </details>
-                    ))}
-                </div>
-            </section>
-
-            <div className="flex-1" />
             <Footer />
         </main>
     )

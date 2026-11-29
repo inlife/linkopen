@@ -1,27 +1,566 @@
 @import "tailwindcss";
 
+/*
+  One rule runs the whole design: underlined text or a solid block means "you can
+  click this", a gold block is the main action, and a white box is a place to type.
+
+  Grounds: bottle green (most pages), paper (document-like sections), night (the close).
+  Gold is only ever on actions.
+*/
 @theme {
-  --font-sans: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --color-ground: #133621;
+  --color-deep: #0d2b19;
+  --color-ground-lift: #24603d;
+  --color-ink: #ffffff;
+  --color-soft: #bcd3c4;
+  --color-accent: #f4d96c;
+  --color-night: #0a0f0c;
+  --color-night-2: #18211b;
+  --color-paper: #f2f3ef;
+  --color-paper-2: #e2e5de;
+  --color-paper-soft: #4d564f;
+  --color-danger: #ffb3a7;
+  --color-danger-ink: #b42318;
+
   /* Set by next/font in app/layout.js (class on <html>) */
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-big-shoulders), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* The five sizes the site uses */
+  --text-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --text-small--line-height: 1.45;
+  --text-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --text-body--line-height: 1.55;
+  --text-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --text-lead--line-height: 1.3;
+  --text-head: clamp(2.75rem, 1.4rem + 5vw, 5.5rem);
+  --text-head--line-height: 0.9;
+  --text-display: clamp(3.25rem, 0.6rem + 10.4vw, 8.5rem);
+  --text-display--line-height: 0.88;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    @apply font-sans antialiased text-zinc-50 bg-zinc-950;
+    @apply font-sans bg-ground text-ink text-body;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-night);
+  }
+
+  /* Visible focus everywhere. Gold reads on green and black; paper sections switch it to green. */
+  :focus-visible {
+    outline: 3px solid var(--focus, var(--color-accent));
+    outline-offset: 3px;
+  }
+
+  code, kbd, samp, pre {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+  }
+}
+
+@layer components {
+  /* Grounds. Each sets the colours its links, focus ring and fields use. */
+  .ground-main {
+    --focus: var(--color-accent);
+    --link: var(--color-ink);
+    --link-hover: var(--color-accent);
+    background: var(--color-ground);
+    color: var(--color-ink);
+  }
+  .ground-paper {
+    --focus: var(--color-ground);
+    --link: var(--color-ground);
+    --link-hover: #2f7a4d;
+    background: var(--color-paper);
+    color: var(--color-night);
+  }
+  .ground-night {
+    --focus: var(--color-accent);
+    --link: var(--color-ink);
+    --link-hover: var(--color-accent);
+    background: var(--color-night);
+    color: var(--color-ink);
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.005em;
+  }
+
+  /* A link in running text: always underlined, so it never needs colour to be found. */
+  .link {
+    color: var(--link, currentColor);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+    transition: color 150ms var(--ease-out), text-decoration-color 150ms var(--ease-out);
+  }
+  .link:hover {
+    color: var(--link-hover, currentColor);
+  }
+
+  /* Buttons: square corners, one fill, one size family. */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3.5rem;
+    padding: 0 1.75rem;
+    font-weight: 600;
+    font-size: var(--text-body);
+    line-height: 1.1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 120ms var(--ease-out), box-shadow 150ms var(--ease-out);
+  }
+  .btn:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.97);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  .btn svg {
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+    transition: transform 200ms var(--ease-out);
+  }
+  .btn:hover:not(:disabled) svg.nudge {
+    transform: translateX(3px);
+  }
+
+  .btn-primary {
+    background: var(--color-accent);
+    color: var(--color-night);
+  }
+  .btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: var(--color-ink);
+  }
+  /* Disabled still looks like the button it will become, only quieter. */
+  .btn-primary:disabled,
+  .btn-primary[aria-disabled="true"] {
+    background: #24503a;
+    color: var(--color-soft);
+  }
+  .ground-night .btn-primary:disabled {
+    background: var(--color-night-2);
+    color: #9a9aa6;
+  }
+
+  /* Secondary action on green or black: a white frame that fills on hover. */
+  .btn-secondary {
+    background: transparent;
+    color: var(--color-ink);
+    border: 2px solid var(--color-ink);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--color-ink);
+    color: var(--color-ground);
+  }
+
+  /* The main action on paper, where gold would be too faint. */
+  .btn-ground {
+    background: var(--color-ground);
+    color: var(--color-ink);
+  }
+  .btn-ground:hover:not(:disabled) {
+    background: var(--color-night);
+  }
+
+  .btn-sm {
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    font-size: var(--text-small);
+  }
+
+  /* The headline's slot: a white field one cap-height tall, set in ems so it scales with the type. */
+  .hero-slot {
+    display: inline-block;
+    vertical-align: baseline;
+    overflow: hidden;
+    height: 0.74em;
+    min-width: 2.7em;
+    max-width: 4.6em;
+    padding: 0 0.14em;
+    margin: 0 0.04em;
+    background: var(--color-ink);
+    color: var(--color-night);
+    cursor: text;
+  }
+  .hero-slot-text {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.34em;
+    letter-spacing: 0;
+    text-transform: none;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .hero-slot-text::before {
+    content: attr(data-scheme);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Form fields: a white box with a visible edge, so it reads as a place to type on any ground. */
+  .field-label {
+    display: block;
+    font-weight: 600;
+    font-size: var(--text-body);
+    margin-bottom: 0.6rem;
+  }
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.85rem 1.1rem;
+    background: #ffffff;
+    color: var(--color-night);
+    font-size: var(--text-body);
+    border-radius: 0;
+    box-shadow: inset 0 0 0 2px #ffffff;
+    transition: box-shadow 150ms var(--ease-out);
+  }
+  .ground-paper .field {
+    box-shadow: inset 0 0 0 2px #7d847c;
+  }
+  .field::placeholder {
+    color: #66695f;
+    opacity: 1;
+  }
+  .field:hover {
+    box-shadow: inset 0 0 0 2px var(--color-night);
+  }
+  .field:focus-visible {
+    outline: 3px solid var(--focus, var(--color-accent));
+    outline-offset: 0;
+    box-shadow: inset 0 0 0 2px var(--color-night);
+  }
+  .field[aria-invalid="true"] {
+    box-shadow: inset 0 0 0 3px var(--color-danger-ink);
+  }
+  select.field {
+    appearance: none;
+    padding-right: 3rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1.25rem;
+  }
+  .field-hint {
+    margin-top: 0.6rem;
+    font-size: var(--text-small);
+    color: var(--hint, var(--color-soft));
+  }
+  .ground-paper .field-hint {
+    --hint: var(--color-paper-soft);
+  }
+
+  /* Literal output (a link, a snippet): black box, light text, selectable. */
+  .output {
+    display: block;
+    background: var(--color-night);
+    color: var(--color-ink);
+    padding: 1rem 1.1rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    line-height: 1.55;
+    word-break: break-all;
+    white-space: pre-wrap;
+    user-select: all;
+  }
+  .output[data-empty="true"] {
+    font-family: var(--font-sans);
+    color: #9a9aa6;
+    user-select: none;
+    word-break: normal;
+  }
+
+  /* Choice tiles for radio groups: the whole tile is the target, and the chosen one fills white. */
+  .choice {
+    position: relative;
+    display: flex;
+    gap: 0.85rem;
+    align-items: flex-start;
+    padding: calc(1rem - 2px) calc(1.1rem - 2px);
+    cursor: pointer;
+    border: 2px solid var(--choice-edge, rgb(255 255 255 / 0.45));
+    transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+  }
+  .choice:hover {
+    border-color: var(--color-ink);
+  }
+  .choice[aria-pressed="true"],
+  .choice:has(input:checked) {
+    background: var(--color-ink);
+    color: var(--color-night);
+    border-color: var(--color-ink);
+  }
+  .choice:has(input:focus-visible) {
+    outline: 3px solid var(--focus, var(--color-accent));
+    outline-offset: 3px;
+  }
+  .choice:has(input:disabled) {
+    cursor: not-allowed;
+  }
+  .choice:has(input:disabled:not(:checked)) {
+    opacity: 0.55;
+  }
+  .choice input {
+    appearance: none;
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-top: 0.1rem;
+    border-radius: 9999px;
+    box-shadow: inset 0 0 0 2px currentColor;
+    display: grid;
+    place-content: center;
+  }
+  .choice input::after {
+    content: "";
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 9999px;
+    background: var(--color-ground);
+    transform: scale(0);
+    transition: transform 150ms var(--ease-out);
+  }
+  .choice input:checked {
+    box-shadow: inset 0 0 0 2px var(--color-ground);
+  }
+  .choice input:checked::after {
+    transform: scale(1);
+  }
+  .choice input:focus-visible {
+    outline: none;
+  }
+
+  /* A checkbox drawn to match the choice tiles. */
+  .check {
+    display: inline-flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    cursor: pointer;
+  }
+  .check input {
+    appearance: none;
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-top: 0.15rem;
+    background: #ffffff;
+    box-shadow: inset 0 0 0 2px #ffffff;
+    display: grid;
+    place-content: center;
+    cursor: pointer;
+  }
+  .check input::after {
+    content: "";
+    width: 0.8rem;
+    height: 0.45rem;
+    border-left: 3px solid var(--color-night);
+    border-bottom: 3px solid var(--color-night);
+    transform: translateY(-2px) rotate(-45deg) scale(0);
+    transition: transform 150ms var(--ease-out);
+  }
+  .check input:checked {
+    background: var(--color-accent);
+    box-shadow: inset 0 0 0 2px var(--color-accent);
+  }
+  .check input:checked::after {
+    transform: translateY(-2px) rotate(-45deg) scale(1);
+  }
+
+  /* Running text on content pages: links underlined, code as a tinted chip, real list markers. */
+  .prose {
+    font-size: var(--text-body);
+    line-height: 1.6;
+  }
+  .prose > * + * {
+    margin-top: 1.1em;
+  }
+  .prose p,
+  .prose li {
+    max-width: 62ch;
+  }
+  .prose a {
+    color: var(--link, currentColor);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+    transition: color 150ms var(--ease-out);
+  }
+  .prose a:hover {
+    color: var(--link-hover, currentColor);
+  }
+  .prose :not(pre) > code {
+    background: var(--chip, var(--color-deep));
+    padding: 0.08em 0.35em;
+    font-size: 0.86em;
+    overflow-wrap: anywhere;
+  }
+  .ground-paper .prose,
+  .ground-paper.prose {
+    --chip: var(--color-paper-2);
+  }
+  .prose strong,
+  .prose .ui {
+    font-weight: 600;
+  }
+  .prose ul > li {
+    position: relative;
+    padding-left: 1.5em;
+  }
+  .prose ul > li::before {
+    content: "";
+    position: absolute;
+    left: 0.2em;
+    top: 0.68em;
+    width: 0.45em;
+    height: 0.45em;
+    background: currentColor;
+  }
+  .prose ol {
+    list-style: decimal;
+    padding-left: 1.4em;
+  }
+  .prose ol > li::marker {
+    font-weight: 600;
+  }
+  .prose li + li {
+    margin-top: 0.6em;
+  }
+
+  /* Real tables keep their rules: a tinted header and a line between rows. */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+    text-align: left;
+  }
+  .data-table th {
+    font-weight: 600;
+    padding: 0.85rem 1rem;
+    background: var(--table-head, var(--color-deep));
+    vertical-align: bottom;
+  }
+  .data-table tbody th {
+    background: transparent;
+    font-weight: 400;
+    vertical-align: top;
+    border-top: 1px solid var(--table-rule, rgb(255 255 255 / 0.22));
+  }
+  .data-table td {
+    padding: 0.85rem 1rem;
+    vertical-align: top;
+    border-top: 1px solid var(--table-rule, rgb(255 255 255 / 0.22));
+  }
+  .ground-paper .data-table {
+    --table-head: var(--color-paper-2);
+    --table-rule: #d4d8cf;
+  }
+  .data-table code {
+    font-size: 0.95em;
+    overflow-wrap: anywhere;
+  }
+
+  /* The page frame: one pair of margins everywhere. */
+  .frame {
+    width: 100%;
+    max-width: 92rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 0.5rem + 2.4vw, 2.5rem);
   }
 }
 
 @layer utilities {
-  @keyframes marquee {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
+  /*
+    Motion is CSS only, so nothing can stay hidden if a script fails.
+    Things on the first screen play once on load (.enter); everything below rises as it
+    scrolls into view, where the browser supports scroll-driven animation.
+  */
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: none; }
+  }
+  .enter {
+    animation: rise 800ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 60ms);
   }
 
-  .animate-marquee {
-    animation: marquee 20s linear infinite;
+  /* Below the first screen, blocks rise once as they arrive (components/reveal.js). */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] [data-rise]:not([data-in]) {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+    [data-reveal] [data-rise] {
+      transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+      transition-delay: calc(var(--i, 0) * 80ms);
+    }
+    [data-reveal] .shutter:not([data-in]) {
+      clip-path: inset(0 100% 0 0);
+    }
+    [data-reveal] .shutter[data-in] {
+      animation: shutter 1100ms var(--ease-out) both;
+    }
+    [data-reveal] .shutter[data-in] > * {
+      animation: settle 1300ms var(--ease-out) both;
+    }
+  }
+
+  @keyframes caret {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  .caret {
+    animation: caret 1.1s steps(1) infinite;
+  }
+
+  @keyframes slot-in {
+    from { transform: translateY(55%); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  .slot-in {
+    animation: slot-in 420ms var(--ease-out) both;
+  }
+
+  @keyframes shutter {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+  @keyframes settle {
+    from { transform: scale(1.12); }
+    to { transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .enter, [data-rise], .shutter, .shutter > *, .slot-in {
+      animation: none !important;
+    }
+    .caret { animation: none; }
   }
 }

@@ -53,48 +53,41 @@ export default function DeepLinkBuilderPage() {
     return (
         <ToolShell
             slug="deep-link-builder"
-            eyebrow="Builder"
             title="Deep Link Builder"
-            intro="Fill in a couple of IDs and get a working deep link for Slack, Obsidian, Zoom, Notion or Figma. You also get an https version to paste into tools that strip custom schemes."
+            intro="Fill in a couple of IDs and get a working deep link for Slack, Obsidian, Zoom, Notion or Figma, plus an https version for tools that strip custom schemes."
+            tool={<BuilderClient />}
         >
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppLd) }}
             />
 
-            <section className="py-10">
-                <BuilderClient />
-                <p className="text-zinc-400 text-sm leading-relaxed mt-4 max-w-[60ch]">
-                    Not sure where the link will end up? The <a href="/tools/url-compatibility-checker" className="text-emerald-500 hover:text-emerald-400">compatibility checker</a> shows which apps keep custom-scheme links and which don’t.
-                </p>
-            </section>
-
-            <section className="border-t border-zinc-800 py-10">
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight mb-4">
-                    Formats
-                </h2>
-                <p className="text-zinc-400 text-sm mb-6 max-w-[60ch]">
-                    If you’d rather write the link by hand. More apps are in the <a href="/tools/url-scheme-registry" className="text-emerald-500 hover:text-emerald-400">URL scheme list</a>.
-                </p>
-                <div className="overflow-x-auto border border-zinc-800">
-                    <table className="w-full font-mono text-xs">
-                        <thead>
-                            <tr className="bg-zinc-900 text-zinc-400 uppercase tracking-widest text-[11px]">
-                                <th className="text-left p-3 border-b border-zinc-800">App</th>
-                                <th className="text-left p-3 border-b border-zinc-800">Format</th>
-                                <th className="text-left p-3 border-b border-zinc-800 hidden md:table-cell">Notes</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {FORMATS.map(row => (
-                                <tr key={row.app} className="border-b border-zinc-900 align-top">
-                                    <td className="p-3 text-white">{row.app}</td>
-                                    <td className="p-3 text-emerald-500 break-all">{row.format}</td>
-                                    <td className="p-3 text-zinc-400 font-sans hidden md:table-cell">{row.notes}</td>
+            <section aria-labelledby="formats-title" className="ground-paper py-20 sm:py-32">
+                <div className="frame">
+                    <h2 id="formats-title" className="display text-head">Formats</h2>
+                    <p className="mt-8 max-w-[62ch]" data-rise>
+                        If you’d rather write the link by hand. More apps are in the <a href="/tools/url-scheme-registry" className="link">URL scheme list</a>, and the <a href="/tools/url-compatibility-checker" className="link">compatibility checker</a> shows where each kind of link will end up as plain text.
+                    </p>
+                    <div className="relative mt-10 overflow-x-auto" data-rise>
+                        <table className="data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">App</th>
+                                    <th scope="col">Format</th>
+                                    <th scope="col">Notes</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {FORMATS.map(row => (
+                                    <tr key={row.app}>
+                                        <th scope="row" className="font-semibold whitespace-nowrap">{row.app}</th>
+                                        <td className="min-w-[16rem]"><code className="break-all">{row.format}</code></td>
+                                        <td className="min-w-[16rem]">{row.notes}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 

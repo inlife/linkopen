@@ -56,45 +56,41 @@ export default function MarkdownLinkGeneratorPage() {
     return (
         <ToolShell
             slug="markdown-link-generator"
-            eyebrow="Formatter"
             title="Markdown Link Generator"
-            intro="Type a URL and the text you want people to see. You get the link in each format, ready to copy."
+            intro="Type a link and the text you want people to see. You get it in each format, ready to copy."
+            tool={<MarkdownClient />}
         >
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppLd) }}
             />
 
-            <section className="py-10">
-                <MarkdownClient />
-                <p className="text-zinc-400 text-sm leading-relaxed mt-4 max-w-[60ch]">
-                    Pasting a slack://, obsidian:// or zoommtg:// link? Correct syntax won’t help if the app drops the scheme. The <a href="/tools/url-compatibility-checker" className="text-emerald-500 hover:text-emerald-400">compatibility checker</a> shows which ones do.
-                </p>
-            </section>
-
-            <section className="border-t border-zinc-800 py-10">
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight mb-6">
-                    Link syntax by format
-                </h2>
-                <div className="overflow-x-auto border border-zinc-800">
-                    <table className="w-full font-mono text-xs">
-                        <thead>
-                            <tr className="bg-zinc-900 text-zinc-400 uppercase tracking-widest text-[11px]">
-                                <th className="text-left p-3 border-b border-zinc-800">Where</th>
-                                <th className="text-left p-3 border-b border-zinc-800">Syntax</th>
-                                <th className="text-left p-3 border-b border-zinc-800 hidden md:table-cell">Notes</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {SYNTAX.map(row => (
-                                <tr key={row.surface} className="border-b border-zinc-900 align-top">
-                                    <td className="p-3 text-white">{row.surface}</td>
-                                    <td className="p-3 text-emerald-500 break-all">{row.syntax}</td>
-                                    <td className="p-3 text-zinc-400 font-sans hidden md:table-cell">{row.notes}</td>
+            <section aria-labelledby="syntax-title" className="ground-paper py-20 sm:py-32">
+                <div className="frame">
+                    <h2 id="syntax-title" className="display text-head">Link syntax by format</h2>
+                    <p className="mt-8 max-w-[62ch]" data-rise>
+                        Pasting a slack://, obsidian:// or zoommtg:// link? Correct syntax won’t help if the app drops the scheme. The <a href="/tools/url-compatibility-checker" className="link">compatibility checker</a> shows which ones do.
+                    </p>
+                    <div className="relative mt-10 overflow-x-auto" data-rise>
+                        <table className="data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Where</th>
+                                    <th scope="col">Syntax</th>
+                                    <th scope="col">Notes</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {SYNTAX.map(row => (
+                                    <tr key={row.surface}>
+                                        <th scope="row" className="font-semibold min-w-[10rem]">{row.surface}</th>
+                                        <td className="min-w-[12rem]"><code className="break-all">{row.syntax}</code></td>
+                                        <td className="min-w-[16rem]">{row.notes}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 

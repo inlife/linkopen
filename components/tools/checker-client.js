@@ -2,13 +2,20 @@
 
 import { useMemo, useState } from 'react'
 import { PLATFORMS, check, extractScheme } from 'utils/data/platform-rules'
+import { isOpenableUrl, isWebUrl } from 'utils/link-policy'
 
-const STATUS_STYLES = {
-    works: { label: 'Works', cls: 'text-emerald-500' },
-    partial: { label: 'Depends', cls: 'text-amber-400' },
-    broken: { label: 'Broken', cls: 'text-red-400' },
-    unknown: { label: 'Unknown', cls: 'text-zinc-400' },
+const STATUS = {
+    works: { label: 'Clickable', cls: 'bg-ink text-night' },
+    partial: { label: 'Depends', cls: 'bg-ground text-ink shadow-[inset_0_0_0_2px_rgb(255_255_255/0.6)]' },
+    broken: { label: 'Plain text', cls: 'bg-night text-ink' },
+    unknown: { label: 'Unknown', cls: 'bg-ground text-soft' },
 }
+
+const EXAMPLES = [
+    { label: 'Slack channel', url: 'slack://channel?team=T0001&id=C0001' },
+    { label: 'Obsidian note', url: 'obsidian://open?vault=Notes&file=Roadmap' },
+    { label: 'Zoom meeting', url: 'zoommtg://zoom.us/join?action=join&confno=123456789' },
+]
 
 export default function CheckerClient() {
     const [input, setInput] = useState('')
@@ -21,66 +28,71 @@ export default function CheckerClient() {
 
     const trimmed = input.trim()
     const showCannotDetect = trimmed.length >= 4 && !scheme
+    const broken = results ? results.filter(r => r.status === 'broken').length : 0
+    // The converter takes the same link prefilled (see /integrations)
+    const convertHref = isOpenableUrl(trimmed) && !isWebUrl(trimmed) ? `/?url=${encodeURIComponent(trimmed)}` : null
 
     return (
-        <div className="space-y-6">
-            <div>
-                <label htmlFor="checker-input" className="font-mono text-[11px] uppercase tracking-widest text-zinc-400 block mb-2">
-                    Paste any URL
-                </label>
-                <input
-                    id="checker-input"
-                    type="text"
-                    value={input}
-                    onChange={e => setInput(e.target.value)}
-                    autoCapitalize="off"
-                    autoComplete="off"
-                    autoCorrect="off"
-                    spellCheck="false"
-                    placeholder="slack://channel?team=T0001&id=C0001"
-                    className="w-full bg-zinc-900 border border-zinc-600 text-white font-mono text-base px-4 py-3 rounded-none placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
-                />
-                {scheme && (
-                    <div className="mt-3 font-mono text-xs text-zinc-400">
-                        Detected scheme: <span className="text-emerald-500">{scheme}://</span>
-                    </div>
-                )}
-                {showCannotDetect && (
-                    <div className="mt-3 font-mono text-xs text-amber-400">
-                        Could not detect a URL scheme. Try a URL like <code>slack://...</code>.
-                    </div>
+        <div data-ui className="bg-deep p-5 sm:p-8">
+            <label htmlFor="checker-input" className="field-label">Any link</label>
+            <input
+                id="checker-input"
+                type="text"
+                inputMode="url"
+                value={input}
+                onChange={e => setInput(e.target.value)}
+                autoCapitalize="off"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck="false"
+                placeholder="slack://channel?team=T0001&id=C0001"
+                aria-describedby="checker-message"
+                aria-invalid={showCannotDetect}
+                className="field text-lead min-h-16"
+            />
+            <div id="checker-message" className="mt-3 min-h-7" aria-live="polite">
+                {scheme ? (
+                    <p>
+                        Scheme: <code className="bg-ground px-1.5 py-0.5">{scheme}:</code>{' '}
+                        {broken > 0 ? `${broken} of ${results.length} apps turn it into plain text.` : 'Every app below keeps it clickable.'}
+                    </p>
+                ) : showCannotDetect ? (
+                    <p className="font-semibold">That doesn’t start with a scheme. Try a link like slack://… or obsidian://…</p>
+                ) : (
+                    <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                        <span className="text-soft">Try an example:</span>
+                        {EXAMPLES.map(ex => (
+                            <button key={ex.label} type="button" onClick={() => setInput(ex.url)} className="link font-semibold py-1">
+                                {ex.label}
+                            </button>
+                        ))}
+                    </p>
                 )}
             </div>
 
             {results && (
-                <div>
-                    <h3 className="font-display text-lg font-bold text-white mb-4">
-                        Compatibility for <code className="text-emerald-500 font-mono text-base">{scheme}://</code>
-                    </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-zinc-800">
+                <div className="mt-8">
+                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
                         {results.map(r => {
-                            const style = STATUS_STYLES[r.status]
+                            const style = STATUS[r.status]
                             return (
-                                <div key={r.platform.id} className="bg-zinc-950 p-5">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <span className="text-white font-bold text-sm">{r.platform.name}</span>
-                                        <span className={`font-mono text-[11px] uppercase tracking-widest ${style.cls}`}>
-                                            {style.label}
-                                        </span>
+                                <li key={r.platform.id} className="bg-ground p-4 sm:p-5">
+                                    <div className="flex items-center justify-between gap-4">
+                                        <span className="font-semibold">{r.platform.name}</span>
+                                        <span className={`text-small font-semibold px-2.5 py-1 ${style.cls}`}>{style.label}</span>
                                     </div>
-                                    <p className="text-zinc-400 text-sm leading-relaxed">{r.notes}</p>
-                                </div>
+                                    <p className="mt-2 text-small text-soft">{r.notes}</p>
+                                </li>
                             )
                         })}
-                    </div>
-                    {results.some(r => r.status === 'broken') && (
-                        <div className="mt-6 bg-zinc-950 border border-emerald-900/40 p-5">
-                            <p className="text-zinc-300 text-sm">
-                                Some platforms above strip this scheme.{' '}
-                                <a href="/" className="text-emerald-500 hover:text-emerald-400 font-medium">
-                                    Wrap it with LinkOpen →
-                                </a>
-                            </p>
+                    </ul>
+                    {broken > 0 && convertHref && (
+                        <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-4 sm:justify-between">
+                            <p className="max-w-[48ch]">Wrap it in an https link and it stays clickable in every one of them.</p>
+                            <a href={convertHref} className="btn btn-primary">
+                                Make an https link
+                                <svg className="nudge" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                            </a>
                         </div>
                     )}
                 </div>

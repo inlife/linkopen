@@ -1,6 +1,8 @@
 import ToolShell from 'components/tools/tool-shell'
 import Faq from 'components/tools/faq'
 import BadgeClient from 'components/tools/badge-client'
+import DocSection from 'components/doc-section'
+import Snippet from 'components/tools/snippet'
 import { BADGES, badgeAlt, badgeById, badgeImageUrl, buildBadgeLink, badgeMarkdown } from 'utils/readme-badge'
 
 export const metadata = {
@@ -32,8 +34,6 @@ const FAQ_ITEMS = [
 
 const EXAMPLE_URL = 'vscode://vscode.git/clone?url=https%3A%2F%2Fgithub.com%2Finlife%2Fspx'
 
-const h2 = 'font-display text-2xl sm:text-3xl font-bold text-white tracking-tight mb-4'
-const code = 'font-mono text-emerald-500'
 
 export default function ReadmeBadgePage() {
     const webAppLd = {
@@ -52,86 +52,77 @@ export default function ReadmeBadgePage() {
     return (
         <ToolShell
             slug="readme-badge"
-            eyebrow="Badges"
             title="README Badge Maker"
-            intro="Paste an app link, like vscode:// or obsidian://, and get an “Open in …” badge for your README. GitHub removes those links from Markdown. The badge goes through an https link instead, which GitHub keeps."
+            intro="Paste an app link, like vscode:// or obsidian://, and get an “Open in …” badge for your README that GitHub keeps clickable."
+            tool={<BadgeClient />}
         >
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppLd) }}
             />
 
-            <section className="py-10">
-                <BadgeClient />
-                <p className="text-zinc-400 text-sm leading-relaxed mt-4 max-w-[60ch]">
-                    Need to write the app link first? The <a href="/tools/deep-link-builder" className="text-emerald-500 hover:text-emerald-400">deep link builder</a> makes Slack, Obsidian, Zoom, Notion and Figma links, and the <a href="/tools/url-scheme-registry" className="text-emerald-500 hover:text-emerald-400">URL scheme list</a> has formats for more apps.
+            <DocSection id="why" title="Why README buttons break">
+                <p>
+                    When GitHub renders Markdown, it keeps link targets that start with <code>http</code>, <code>https</code> or <code>mailto</code>. It removes targets with app schemes such as <code>vscode://</code>, <code>obsidian://</code> or <code>slack://</code>.
                 </p>
-            </section>
+                <p>
+                    So a badge written as <code>[![Open in VS Code](badge.svg)](vscode://…)</code> still shows the image, but clicking it doesn’t open VS Code. Point the badge at an https link that opens the app link, and GitHub leaves it alone.
+                </p>
+                <p>
+                    Need to write the app link first? The <a href="/tools/deep-link-builder">deep link builder</a> makes Slack, Obsidian, Zoom, Notion and Figma links, and the <a href="/tools/url-scheme-registry">URL scheme list</a> has formats for more apps.
+                </p>
+            </DocSection>
 
-            <section className="border-t border-zinc-800 py-10">
-                <h2 className={h2}>Why README buttons break</h2>
-                <div className="space-y-4 text-zinc-400 text-sm leading-relaxed max-w-[65ch]">
-                    <p>
-                        When GitHub renders Markdown, it keeps link targets that start with <code className={code}>http</code>, <code className={code}>https</code> or <code className={code}>mailto</code>. It removes targets with app schemes such as <code className={code}>vscode://</code>, <code className={code}>obsidian://</code> or <code className={code}>slack://</code>.
-                    </p>
-                    <p>
-                        So a badge written as <code className={`${code} break-all`}>[![Open in VS Code](badge.svg)](vscode://…)</code> still shows the image, but clicking it doesn’t open VS Code. Point the badge at an https link that opens the app link, and GitHub leaves it alone.
-                    </p>
-                </div>
-            </section>
-
-            <section className="border-t border-zinc-800 py-10">
-                <h2 className={h2}>How it works</h2>
-                <ol className="space-y-3 text-zinc-400 text-sm leading-relaxed max-w-[65ch] list-decimal pl-5 marker:text-emerald-600 marker:font-mono">
+            <DocSection
+                id="how"
+                title="How it works"
+                ground="main"
+                aside={<Snippet label="Example: clone this repository in VS Code" value={example} />}
+            >
+                <ol>
                     <li>
-                        Paste the app link. The badge is picked from its scheme: <code className={code}>vscode://</code> gets “Open in VS Code”, and a scheme without its own badge gets “Open in app”. You can pick a different one.
+                        Paste the app link. The badge is picked from its scheme: <code>vscode://</code> gets “Open in VS Code”, and a scheme without its own badge gets “Open in app”. You can pick a different one.
                     </li>
-                    <li>
-                        Copy the Markdown or HTML into your README.
-                    </li>
+                    <li>Copy the Markdown or HTML into your README.</li>
                     <li>
                         The badge links to linkopen.app. The app link is compressed into that address, so nothing is stored on a server. Clicking it opens a short page that passes the link on to the app.
                     </li>
                 </ol>
-                <p className="text-zinc-400 text-sm leading-relaxed mt-4 max-w-[65ch]">
+                <p>
                     Links to websites (http and https) open a page that asks people to confirm instead of redirecting straight away. GitHub keeps those links anyway, so you can use them in a README directly.
                 </p>
-                <div className="border border-zinc-800 bg-zinc-950 p-5 mt-6">
-                    <span className="font-mono text-[11px] uppercase tracking-widest text-zinc-400 block mb-3">
-                        Example: clone this repository in VS Code
-                    </span>
-                    <code className="block font-mono text-xs text-emerald-500 break-all whitespace-pre-wrap">{example}</code>
-                </div>
-            </section>
+            </DocSection>
 
-            <section className="border-t border-zinc-800 py-10">
-                <h2 className={h2}>Badges</h2>
-                <p className="text-zinc-400 text-sm mb-6 max-w-[60ch]">
-                    Each one is a static SVG, 20px tall, in the flat style shields.io uses, so it lines up with other README badges. Text only, no logos.
-                </p>
-                <div className="overflow-x-auto border border-zinc-800">
-                    <table className="w-full font-mono text-xs">
-                        <thead>
-                            <tr className="bg-zinc-900 text-zinc-400 uppercase tracking-widest text-[11px]">
-                                <th className="text-left p-3 border-b border-zinc-800">Badge</th>
-                                <th className="text-left p-3 border-b border-zinc-800">Image URL</th>
-                                <th className="text-left p-3 border-b border-zinc-800 hidden md:table-cell">Picked for</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {BADGES.map(b => (
-                                <tr key={b.id} className="border-b border-zinc-900 align-middle">
-                                    <td className="p-3">
-                                        <img src={`/badge/${b.id}.svg`} alt={badgeAlt(b)} height="20" className="block h-5 w-auto max-w-none" />
-                                    </td>
-                                    <td className="p-3 text-emerald-500 break-all">{badgeImageUrl(b)}</td>
-                                    <td className="p-3 text-zinc-400 hidden md:table-cell">
-                                        {b.schemes.length > 0 ? b.schemes.map(s => `${s}:`).join(', ') : 'any other scheme'}
-                                    </td>
+            <section aria-labelledby="badges-title" className="ground-paper py-20 sm:py-32">
+                <div className="frame">
+                    <h2 id="badges-title" className="display text-head">Badges</h2>
+                    <p className="mt-8 max-w-[62ch]" data-rise>
+                        Each one is a static SVG, 20px tall, in the flat style shields.io uses, so it lines up with other README badges. Text only, no logos.
+                    </p>
+                    <div className="relative mt-10 overflow-x-auto" data-rise>
+                        <table className="data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Badge</th>
+                                    <th scope="col">Image URL</th>
+                                    <th scope="col">Picked for</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {BADGES.map(b => (
+                                    <tr key={b.id}>
+                                        <td className="align-middle">
+                                            <img src={`/badge/${b.id}.svg`} alt={badgeAlt(b)} height="20" className="block h-5 w-auto max-w-none" />
+                                        </td>
+                                        <td className="min-w-[16rem]"><code className="break-all">{badgeImageUrl(b)}</code></td>
+                                        <td className="min-w-[10rem]">
+                                            {b.schemes.length > 0 ? b.schemes.map(s => `${s}:`).join(', ') : 'any other scheme'}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 
