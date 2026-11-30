@@ -493,6 +493,24 @@
     margin-inline: auto;
     padding-inline: clamp(1rem, 0.5rem + 2.4vw, 2.5rem);
   }
+
+  /* A Lottie loop (components/lottie-loop.js): the poster under the player,
+     hidden once the player has drawn the same frame over it. */
+  .lottie-loop {
+    position: relative;
+  }
+  .lottie-loop > img,
+  .lottie-loop > [data-player] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* The player draws frame 0 before it settles on the poster frame: keep it hidden till then */
+  .lottie-loop:not([data-playing]) > [data-player],
+  .lottie-loop[data-playing] > img {
+    visibility: hidden;
+  }
 }
 
 @layer utilities {
@@ -516,18 +534,23 @@
       opacity: 0;
       transform: translateY(28px);
     }
-    [data-reveal] [data-rise] {
+    /* Only the way in is animated: blocks below the first screen hide at once when the
+       script starts, instead of fading out unseen */
+    [data-reveal] [data-rise][data-in] {
       transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
       transition-delay: calc(var(--i, 0) * 80ms);
     }
     [data-reveal] .shutter:not([data-in]) {
       clip-path: inset(0 100% 0 0);
     }
+    /* --i staggers shutters that open side by side (the stages bar on the home page) */
     [data-reveal] .shutter[data-in] {
       animation: shutter 1100ms var(--ease-out) both;
+      animation-delay: calc(var(--i, 0) * 110ms);
     }
     [data-reveal] .shutter[data-in] > * {
       animation: settle 1300ms var(--ease-out) both;
+      animation-delay: calc(var(--i, 0) * 110ms);
     }
   }
 

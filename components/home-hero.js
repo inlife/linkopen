@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { shouldCompress } from 'utils/codec'
 import { isBlockedUrl, isWebUrl, schemeOf } from 'utils/link-policy'
 import { appName } from 'utils/app-name'
+import LottieLoop from 'components/lottie-loop'
 
 // The first screen of the home page: the headline, whose slot shows the scheme
 // being converted, and the converter itself. The output link is shown live, so
@@ -140,25 +141,31 @@ export default function HomeHero() {
 
     return (
         <section aria-labelledby="hero-title" className="frame pt-4 sm:pt-8 pb-24 sm:pb-32">
-            {/* The slot is a live piece of the converter inside the sentence. Its text is drawn
-                from data-scheme by CSS, so screen readers and search engines read the sentence in
-                the sr-only span instead of a word that changes every two seconds. */}
-            <h1 id="hero-title" className="display text-display enter">
-                <span className="sr-only">Make slack:// links clickable</span>
-                <span aria-hidden="true">
-                    Make{' '}
-                    {/* Clicking the slot puts the cursor in the real field below */}
-                    <label htmlFor="link-input" data-ui className="hero-slot">
-                        <span key={slot} className="slot-in hero-slot-text" data-scheme={slot} />
-                    </label>
-                    <br />
-                    links clickable
-                </span>
-            </h1>
+            {/* On wide screens the :// of an app link plays in the space the sentence leaves */}
+            <div className="xl:flex xl:items-center xl:gap-10">
+                <div className="xl:shrink-0">
+                    {/* The slot is a live piece of the converter inside the sentence. Its text is drawn
+                        from data-scheme by CSS, so screen readers and search engines read the sentence in
+                        the sr-only span instead of a word that changes every two seconds. */}
+                    <h1 id="hero-title" className="display text-display enter">
+                        <span className="sr-only">Make slack:// links clickable</span>
+                        <span aria-hidden="true">
+                            Make{' '}
+                            {/* Clicking the slot puts the cursor in the real field below */}
+                            <label htmlFor="link-input" data-ui className="hero-slot">
+                                <span key={slot} className="slot-in hero-slot-text" data-scheme={slot} />
+                            </label>
+                            <br />
+                            links clickable
+                        </span>
+                    </h1>
 
-            <p className="enter text-lead mt-6 max-w-[46ch]" style={{ '--i': 2 }}>
-                Paste an app link and get an https link that Notion, GitHub and Gmail keep clickable. Free, no account, nothing stored.
-            </p>
+                    <p className="enter text-lead mt-6 max-w-[46ch]" style={{ '--i': 2 }}>
+                        Paste an app link and get an https link that Notion, GitHub and Gmail keep clickable. Free, no account, nothing stored.
+                    </p>
+                </div>
+                <LottieLoop name="slashes" className="hidden xl:block flex-1 min-w-0 max-w-[22rem] ml-auto enter" />
+            </div>
 
             <div
                 id="converter"
