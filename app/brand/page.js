@@ -128,7 +128,7 @@ export default function BrandPage() {
                     <ul data-ui className="grid grid-cols-2 gap-3">
                         {COLORS.map(c => (
                             <li key={c.hex} className="bg-white text-night">
-                                <div className="h-24 sm:h-32 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]" style={{ background: c.hex }} />
+                                <div className="h-24 sm:h-32 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]" /* taste-skill-ignore: the paper swatch needs an edge on white */ style={{ background: c.hex }} />
                                 <div className="p-4">
                                     <div className="font-semibold">{c.name}</div>
                                     <div className="text-small text-paper-soft">{c.hex}</div>
