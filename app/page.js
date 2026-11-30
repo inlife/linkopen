@@ -2,6 +2,7 @@ import Header from 'components/header'
 import Footer from 'components/footer'
 import HomeHero from 'components/home-hero'
 import ToolRows from 'components/tool-rows'
+import LottieLoop from 'components/lottie-loop'
 import { PastedDoc, ReadmeBadge } from 'components/home-fragments'
 
 const APPS = [
@@ -118,16 +119,18 @@ export default function HomePage() {
                 </div>
             </section>
 
-            {/* Which apps: a table of schemes, with a README badge as the picture */}
-            <section aria-labelledby="apps-title" className="ground-paper pt-16 sm:pt-24 pb-28 sm:pb-44">
+            {/* Which apps: a table of schemes beside many shapes answering one link, and a README badge */}
+            <section aria-labelledby="apps-title" className="ground-paper pt-16 sm:pt-24 pb-28 sm:pb-36">
                 <div className="frame">
-                    <h2 id="apps-title" className="display text-head lg:pl-[3vw]">Works with any app link</h2>
+                    <h2 id="apps-title" className="display text-head">Works with any app link</h2>
                     <div className="mt-16 sm:mt-24 grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-14">
-                        <div className="lg:col-span-4 lg:self-end order-2 lg:order-1 bg-ground p-5 sm:p-8" data-rise>
-                            <ReadmeBadge />
+                        <div className="lg:col-span-5 order-2 lg:order-1 flex flex-col gap-10">
+                            <LottieLoop name="apps" className="w-full max-w-[18rem] sm:max-w-[28rem]" />
+                            <div className="bg-ground p-5 sm:p-8 max-w-[28rem]" data-rise>
+                                <ReadmeBadge />
+                            </div>
                         </div>
-                        <div className="hidden lg:block lg:col-start-7 order-1 pt-2.5 font-semibold">Apps</div>
-                        <div className="lg:col-span-5 lg:col-start-8 order-1 lg:order-2">
+                        <div className="lg:col-span-6 lg:col-start-7 order-1 lg:order-2">
                             <ul>
                                 {APPS.map((a, i) => (
                                     <li key={a.app} className={i % 4 === 0 && i ? 'mt-10' : i ? 'mt-1' : ''} data-rise>
@@ -158,7 +161,7 @@ export default function HomePage() {
                         {STAGES.map((s, i) => (
                             <li key={s.time} className="md:min-w-[12%] flex flex-col" style={{ flexGrow: s.grow, flexBasis: 0, '--i': i, '--g': s.grow }} data-rise>
                                 {/* On phones the bar stands up: each block keeps its share as height */}
-                                <div className={`${s.cls} h-[calc(var(--g)*3.5rem+2.5rem)] md:h-[22vh] md:min-h-44 p-5 text-lead font-semibold`}>
+                                <div className={`shutter ${s.cls} h-[calc(var(--g)*3.5rem+2.5rem)] md:h-[22vh] md:min-h-44 p-5 text-lead font-semibold`}>
                                     {s.time}
                                 </div>
                                 <p className="mt-4 max-w-[24ch] pr-2">{s.text}</p>
@@ -168,13 +171,12 @@ export default function HomePage() {
                 </div>
             </section>
 
-            {/* More tools: one row each, hung from one axis, with a piece of the tool beside it */}
+            {/* More tools: one row each, with a piece of the tool beside it, and a link being
+                assembled from parts that stays in view while the rows go by */}
             <section aria-labelledby="tools-title" className="ground-main pb-28 sm:pb-44">
                 <div className="frame">
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-x-10">
-                        <h2 id="tools-title" className="display text-head md:col-start-5 md:col-span-8 max-w-[14ch] py-16 sm:py-28">More tools for app links</h2>
-                    </div>
-                    <ToolRows />
+                    <h2 id="tools-title" className="display text-head max-w-[14ch] py-16 sm:py-28">More tools for app links</h2>
+                    <ToolRows aside={<LottieLoop name="toolkit" ratio="4 / 5" className="w-full max-w-[13rem] md:max-w-[24rem]" />} />
                 </div>
             </section>
 
@@ -182,7 +184,7 @@ export default function HomePage() {
             <section aria-labelledby="faq-title" className="ground-paper py-28 sm:py-44">
                 <div className="frame">
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-x-10">
-                        <h2 id="faq-title" className="md:col-span-6 text-lead font-semibold text-paper-soft">Questions</h2>
+                        <h2 id="faq-title" className="md:col-span-6 display text-head">Questions</h2>
                     </div>
                     <dl className="mt-10 sm:mt-14 grid gap-14 sm:gap-20">
                         {FAQ.map(item => (
