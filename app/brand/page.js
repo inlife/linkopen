@@ -3,7 +3,7 @@ import DocSection from 'components/doc-section'
 import Snippet from 'components/tools/snippet'
 import CopyButton from 'components/tools/copy-button'
 import { PastedDoc } from 'components/home-fragments'
-import { COLORS, FRAME, ICON_SIZES, LONG, NAME, SHORT, TILES } from 'utils/data/brand'
+import { COLORS, FRAME, ICON_SIZES, LONG, NAME, SHORT, STORE_ICON, TILES } from 'utils/data/brand'
 
 export const metadata = {
     title: 'Brand kit',
@@ -37,7 +37,7 @@ function Downloads({ files }) {
         <ul>
             {files.map(f => (
                 <li key={f.href}>
-                    <a href={f.href} download>{f.name}</a>, {f.note}
+                    <a href={f.href} download={f.name}>{f.name}</a>, {f.note}
                 </li>
             ))}
         </ul>
@@ -90,6 +90,7 @@ export default function BrandPage() {
                 <p>The PNG files are drawn from the SVG at each size, with transparent corners.</p>
                 <Downloads files={[
                     ...ICON_SIZES.map(size => ({ href: `/brand/icon-${size}.png`, name: `icon-${size}.png`, note: `${size} × ${size}` })),
+                    { href: `/brand/${STORE_ICON.file}`, name: STORE_ICON.file, note: `${STORE_ICON.size} × ${STORE_ICON.size}, the icon at ${STORE_ICON.art} px with transparent space around it, as the Chrome Web Store asks` },
                     { href: '/favicon.svg', name: 'icon.svg', note: 'any size' },
                 ]} />
             </DocSection>
@@ -157,12 +158,12 @@ export default function BrandPage() {
                     <Snippet label="Frame a screenshot with Node" value={FRAME_SNIPPET} />
                 </>}
             >
-                <p>A green border with a transparent window, so store screenshots look like one set. Put the screenshot under the frame, or on top of it in the window.</p>
+                <p>A green border with a transparent window, so screenshots in directories, launch pages and READMEs look like one set. Put the screenshot under the frame, or on top of it in the window. The Chrome Web Store wants its screenshots full bleed, so send it the bare 1280 × 800 screenshot instead.</p>
                 <p>The window is {W.width} × {W.height} pixels, {W.left} from the left and {W.top} from the top, the shape of a 16:10 screenshot. In the double-size file every number doubles. Other shapes are cropped to fit.</p>
                 <Downloads files={FRAME.files.map(f => ({
                     href: `/brand/${f.file}`,
                     name: f.file,
-                    note: f.scale === 1 ? 'the Chrome Web Store’s screenshot size' : 'double size, for stores that want more pixels',
+                    note: f.scale === 1 ? 'the usual store screenshot size' : 'double size, for places that want more pixels',
                 }))} />
             </DocSection>
 

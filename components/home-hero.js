@@ -70,7 +70,7 @@ export default function HomeHero() {
     const outputRef = useRef(null)
     const resetTimer = useRef(null)
 
-    // Prefill from /?url=<encoded link>&mode=manual (see /integrations).
+    // Prefill from /?url=<encoded link>&mode=manual (see /integrations/prefill-link).
     // Read after mount so the page stays static and needs no Suspense boundary.
     useEffect(() => {
         setOrigin(location.origin + '/')

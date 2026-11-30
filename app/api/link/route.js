@@ -4,7 +4,7 @@ import { isWebUrl, schemeOf } from 'utils/link-policy'
 // GET /api/link?url=<app link>&mode=auto|manual&format=text|json
 //
 // Returns the same link the converter makes. Nothing is stored, and the URL is
-// never logged. Documented on /integrations.
+// never logged. Documented on /integrations/api and in utils/openapi.js.
 
 const MAX_URL_LENGTH = 2048
 const MODES = ['auto', 'manual']

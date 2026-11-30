@@ -2,12 +2,16 @@ import { ImageResponse } from 'next/og'
 import { readFile } from 'fs/promises'
 import path from 'path'
 import { notFound } from 'next/navigation'
-import { BRAND_FILES, FRAME } from 'utils/data/brand'
+import { BRAND_FILES, FRAME, STORE_ICON } from 'utils/data/brand'
 
 // The brand kit's images (utils/data/brand.js), drawn once at deploy time:
 // the app icon from app/icon.svg at each size, the store tiles, and the
 // screenshot frame. Fonts are the site's own, as TTF files beside this folder
 // (next/og can't read the WOFF2 files next/font makes).
+//
+// The addresses carry no version, so browsers keep a file for a day rather
+// than next/og's default of a year: a changed icon reaches people tomorrow.
+const CACHE = { 'Cache-Control': 'public, max-age=86400' }
 
 export const dynamic = 'force-static'
 export const dynamicParams = false
@@ -69,7 +73,7 @@ function Headline({ size, scheme }) {
 
 function Icon({ size, svg }) {
     return (
-        <div style={{ display: 'flex', width: '100%', height: '100%' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
             <img width={size} height={size} src={`data:image/svg+xml;base64,${svg.toString('base64')}`} alt="" />
         </div>
     )
@@ -143,13 +147,17 @@ export async function GET(_request, { params }) {
     const { file } = await params
     if (!BRAND_FILES.includes(file)) notFound()
 
+    if (file === STORE_ICON.file) {
+        const { size, art } = STORE_ICON
+        return new ImageResponse(<Icon size={art} svg={await read('icon.svg')} />, { width: size, height: size, headers: CACHE })
+    }
     const icon = file.match(/^icon-(\d+)\.png$/)
     if (icon) {
         const size = Number(icon[1])
-        return new ImageResponse(<Icon size={size} svg={await read('icon.svg')} />, { width: size, height: size })
+        return new ImageResponse(<Icon size={size} svg={await read('icon.svg')} />, { width: size, height: size, headers: CACHE })
     }
 
-    const options = { fonts: await fonts() }
+    const options = { fonts: await fonts(), headers: CACHE }
     if (file === 'tile-440x280.png') return new ImageResponse(<SmallTile />, { ...options, width: 440, height: 280 })
     if (file === 'tile-1400x560.png') return new ImageResponse(<Marquee />, { ...options, width: 1400, height: 560 })
 

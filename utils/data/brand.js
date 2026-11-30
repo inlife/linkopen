@@ -16,6 +16,10 @@ export const LONG = [
 
 export const ICON_SIZES = [16, 32, 48, 128, 256, 512]
 
+// The Chrome Web Store wants its 128 px icon as 96 px artwork with 16 px of
+// transparent space on every side
+export const STORE_ICON = { file: 'icon-store-128.png', size: 128, art: 96 }
+
 // Chrome Web Store and Edge Add-ons ask for these two promo tiles
 export const TILES = [
     { file: 'tile-440x280.png', width: 440, height: 280, use: 'Small promo tile, Chrome Web Store and Edge Add-ons' },
@@ -23,8 +27,9 @@ export const TILES = [
 ]
 
 // A green border with a transparent window; the screenshot goes in the window.
-// 1280×800 is the Chrome Web Store's screenshot size, the 2x file is for stores
-// that want more pixels. The window is 16:10, so 16:10 screenshots fit exactly.
+// For directories, launch pages and READMEs; the Chrome Web Store wants its
+// screenshots full bleed, without a frame. The window is 16:10, so 16:10
+// screenshots fit exactly.
 export const FRAME = {
     width: 1280,
     height: 800,
@@ -45,6 +50,7 @@ export const COLORS = [
 // Every file app/brand/[file]/route.js draws
 export const BRAND_FILES = [
     ...ICON_SIZES.map(size => `icon-${size}.png`),
+    STORE_ICON.file,
     ...TILES.map(t => t.file),
     ...FRAME.files.map(f => f.file),
 ]

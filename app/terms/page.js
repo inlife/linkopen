@@ -26,7 +26,7 @@ const SECTIONS = [
         body: (
             <>
                 <p>Don’t use LinkOpen to hide where a link goes in order to deceive people, for phishing, malware or scams, or for anything else against the law.</p>
-                <p>LinkOpen guards against some of this itself: a link to a website always shows a page with the full address and an Open link button first, and <code>javascript:</code>, <code>data:</code> and <code>vbscript:</code> links are refused.</p>
+                <p>LinkOpen guards against some of this itself: a link to a website always shows a page with the full address first, and the visitor chooses whether to continue, and <code>javascript:</code>, <code>data:</code> and <code>vbscript:</code> links are refused.</p>
             </>
         ),
     },

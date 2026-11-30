@@ -52,7 +52,7 @@ export default function IntegrationsPage() {
 
             <DocSection id="your-own" title="Make your own" ground="main">
                 <p>
-                    Everything on this page runs on one free <a href="/integrations/api">API</a>: send it an app link and it returns the https link, the same one the <a href="/">converter</a> makes.
+                    The shortcuts and scripts here run on one free <a href="/integrations/api">API</a>: send it an app link and it returns the https link, the same one the <a href="/">converter</a> makes.
                 </p>
                 <p>
                     The API is described in OpenAPI 3.1 at <a href="/openapi.json">/openapi.json</a>, and the app link formats from the <a href="/tools/url-scheme-registry">URL scheme list</a> are at <a href="/schemes.json">/schemes.json</a>. Listing an integration in a store? The icon, store tiles and listing text are in the <a href="/brand">brand kit</a>.

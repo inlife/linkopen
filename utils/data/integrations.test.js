@@ -1,10 +1,15 @@
 import { describe, it, expect } from 'vitest'
-import { existsSync } from 'fs'
+import { existsSync, readFileSync } from 'fs'
 import path from 'path'
 import { GROUPS, INTEGRATIONS, anchorRedirects } from './integrations'
 import { parseInline } from '../inline'
 
-// Every string that's rendered with Inline, with where it came from
+// The drawn interface pieces an aside can name (read from the source: the
+// tests don't compile JSX)
+const FRAGMENTS = [...readFileSync(path.join(__dirname, '../../components/home-fragments.js'), 'utf8')
+    .matchAll(/^export function (\w+)/gm)].map(m => m[1])
+
+// Every string that's rendered with Inline
 function texts(entry) {
     const out = []
     for (const section of entry.sections) {
@@ -67,7 +72,7 @@ describe('integrations data', () => {
                             expect(item.width && item.height).toBeTruthy()
                             expect(existsSync(path.join(__dirname, '../../public', item.image)), item.image).toBe(true)
                         } else {
-                            expect(typeof item.fragment, JSON.stringify(item)).toBe('string')
+                            expect(FRAGMENTS, JSON.stringify(item)).toContain(item.fragment)
                         }
                     })
                 }

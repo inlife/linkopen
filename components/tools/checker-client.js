@@ -29,7 +29,7 @@ export default function CheckerClient() {
     const trimmed = input.trim()
     const showCannotDetect = trimmed.length >= 4 && !scheme
     const broken = results ? results.filter(r => r.status === 'broken').length : 0
-    // The converter takes the same link prefilled (see /integrations)
+    // The converter takes the same link prefilled (see /integrations/prefill-link)
     const convertHref = isOpenableUrl(trimmed) && !isWebUrl(trimmed) ? `/?url=${encodeURIComponent(trimmed)}` : null
 
     return (

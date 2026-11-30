@@ -64,7 +64,7 @@ const SECTIONS = [
     {
         id: 'contact',
         title: 'Contact form',
-        body: <p>The <a href="/contact">contact form</a> sends your name, email address and message through <a href="https://web3forms.com/privacy">Web3Forms</a>, which emails them to the maintainer. They’re used only to reply to you.</p>,
+        body: <p>The <a href="/contact">contact form</a> sends your name, email address, subject and message through <a href="https://web3forms.com/privacy">Web3Forms</a>, which emails them to the maintainer. They’re used only to reply to you.</p>,
     },
     {
         id: 'hosting',
