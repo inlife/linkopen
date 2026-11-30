@@ -55,6 +55,15 @@ const nextConfig = {
                     { key: 'Referrer-Policy', value: 'origin' },
                 ],
             },
+            {
+                // Same for a prefill link (/?url=<app link>): without this, the next page
+                // on linkopen.app would get the whole address as its referrer
+                source: '/:path*',
+                has: [{ type: 'query', key: 'url' }],
+                headers: [
+                    { key: 'Referrer-Policy', value: 'origin' },
+                ],
+            },
         ]
     },
 }

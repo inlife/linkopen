@@ -1,8 +1,11 @@
 // Shared-link pages (/s/…, /0/…, /1/…) have someone's URL in their address.
 // Analytics never get that address: Google Analytics doesn't load there, and
 // Vercel Analytics gets a fixed route plus the path with the link replaced by
-// the app it opens. Prefill links (/?url=<app link>) carry one in the query, which both
-// analytics get removed. /privacy says all this: keep it true.
+// the app it opens. Prefill links (/?url=<app link>) carry one in the query:
+// Google Analytics doesn't load there either, and Vercel Analytics gets the
+// address without it. Neither address leaves as a referrer (next.config.js).
+// Copied links are counted by their pattern only (utils/link-pattern.js).
+// /privacy says all this: keep it true.
 
 export const SHARED_LINK_PATH = /^\/(s|0|1)\//
 

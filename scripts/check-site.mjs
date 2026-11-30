@@ -88,6 +88,16 @@ for (const path of [SHARED_PATH, LEGACY_PATH, '/1/example:/not/a/page']) {
     })
 }
 
+// Nor does a prefill link (/?url=<app link>), while the plain converter keeps the site-wide policy
+check('referrer policy prefill link', async () => {
+    const policy = (await get(`${BASE}/?url=${encodeURIComponent(APP_LINK)}`)).headers.get('referrer-policy')
+    expect(policy === 'origin', `Referrer-Policy is ${policy}`)
+})
+check('referrer policy converter', async () => {
+    const policy = (await get(BASE + '/')).headers.get('referrer-policy')
+    expect(policy === 'strict-origin-when-cross-origin', `Referrer-Policy is ${policy}`)
+})
+
 // Old domains forward with the exact path and query
 if (!SKIP_HOSTS) {
     for (const host of OLD_HOSTS) {

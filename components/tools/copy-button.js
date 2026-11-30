@@ -5,8 +5,9 @@ import { useEffect, useRef, useState } from 'react'
 // Copy-to-clipboard button in the site's primary style. The default size="sm"
 // sits beside an output; any other size gives a full-size button. describedBy
 // points at the output's visible label, so it's announced as "Copy, Markdown".
+// onCopy runs on each click that has something to copy.
 
-export default function CopyButton({ value, label = 'Copy', size = 'sm', className = '', disabled = false, describedBy }) {
+export default function CopyButton({ value, label = 'Copy', size = 'sm', className = '', disabled = false, describedBy, onCopy }) {
     const [state, setState] = useState('idle') // idle | copied | failed
     const timer = useRef(null)
 
@@ -14,6 +15,7 @@ export default function CopyButton({ value, label = 'Copy', size = 'sm', classNa
 
     const handleClick = async () => {
         if (!value) return
+        onCopy?.()
         try {
             await navigator.clipboard.writeText(value)
             setState('copied')

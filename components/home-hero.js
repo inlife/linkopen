@@ -5,6 +5,7 @@ import { shouldCompress } from 'utils/codec'
 import { isBlockedUrl, isWebUrl, schemeOf } from 'utils/link-policy'
 import { appName } from 'utils/app-name'
 import LottieLoop from 'components/lottie-loop'
+import { trackLinkMade } from 'components/site-analytics'
 
 // The first screen of the home page: the headline, whose slot shows the scheme
 // being converted, and the converter itself. The output link is shown live, so
@@ -117,6 +118,7 @@ export default function HomeHero() {
             inputRef.current?.focus()
             return
         }
+        trackLinkMade(url, link)
         try {
             await navigator.clipboard.writeText(link)
             flash('copied')
@@ -267,7 +269,7 @@ export default function HomeHero() {
                             ) : copy === 'copied' ? (
                                 <p>Copied. Paste it anywhere: Notion, a README, an email.</p>
                             ) : (
-                                <p className="text-soft">{link ? 'Press Enter in the field to copy, too.' : 'Nothing is sent anywhere: the link is made in your browser.'}</p>
+                                <p className="text-soft">{link ? 'Press Enter in the field to copy, too.' : 'The link is made in your browser and never sent anywhere.'}</p>
                             )}
                             {link && (
                                 <a href={link} target="_blank" rel="noopener" className="link font-semibold inline-flex items-center gap-1.5 [&>svg]:w-[1.1em] [&>svg]:h-[1.1em]">
