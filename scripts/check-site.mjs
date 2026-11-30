@@ -39,6 +39,8 @@ for (const path of [
     '/', '/about', '/contact', '/tools', '/obsidian-links', '/integrations',
     '/tools/url-compatibility-checker', '/tools/deep-link-builder',
     '/tools/markdown-link-generator', '/tools/url-scheme-registry', '/tools/readme-badge',
+    '/integrations/api', '/integrations/obsidian', '/privacy', '/terms', '/brand',
+    '/openapi.json', '/schemes.json', '/brand/icon-128.png', '/brand/tile-440x280.png',
     '/sitemap.xml', '/robots.txt', '/llms.txt', '/a1cccb780ba2cbcb2e123d0e037f417d.txt',
 ]) {
     check(`page ${path}`, async () => {
@@ -76,6 +78,25 @@ for (const path of ['/1/spotify', '/1/' + encodeURIComponent('//example.com')]) 
         expect(!html.includes('Opening link…'), 'page still opens the link')
     })
 }
+
+// Shared-link addresses never leave as a referrer, even when the link 404s
+for (const path of [SHARED_PATH, LEGACY_PATH, '/1/example:/not/a/page']) {
+    check(`referrer policy ${path.slice(0, 40)}`, async () => {
+        const res = await get(BASE + path)
+        const policy = res.headers.get('referrer-policy')
+        expect(policy === 'origin', `Referrer-Policy is ${policy}`)
+    })
+}
+
+// Nor does a prefill link (/?url=<app link>), while the plain converter keeps the site-wide policy
+check('referrer policy prefill link', async () => {
+    const policy = (await get(`${BASE}/?url=${encodeURIComponent(APP_LINK)}`)).headers.get('referrer-policy')
+    expect(policy === 'origin', `Referrer-Policy is ${policy}`)
+})
+check('referrer policy converter', async () => {
+    const policy = (await get(BASE + '/')).headers.get('referrer-policy')
+    expect(policy === 'strict-origin-when-cross-origin', `Referrer-Policy is ${policy}`)
+})
 
 // Old domains forward with the exact path and query
 if (!SKIP_HOSTS) {
@@ -122,6 +143,19 @@ check('api: https link is forced to manual', async () => {
     const path = new URL(link).pathname
     const type = path.startsWith('/s/') ? decode(path.slice(3)).type : path.split('/')[1]
     expect(type === '0', `type ${type}`)
+})
+
+check('api: a link reads back to its app link', async () => {
+    const made = (await (await api({ url: APP_LINK })).text()).trim()
+    const res = await api({ link: made, format: 'json' })
+    const body = await res.json()
+    expect(res.status === 200, `status ${res.status}`)
+    expect(body.url === APP_LINK && body.mode === 'auto', `read ${JSON.stringify(body)}`)
+})
+
+check('api: another site’s link is refused', async () => {
+    const res = await api({ link: 'https://example.com/1/slack%3A%2F%2Fopen' })
+    expect(res.status === 400, `status ${res.status}`)
 })
 
 check('api: javascript: is refused', async () => {

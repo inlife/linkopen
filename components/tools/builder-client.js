@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react'
 import { makeLink } from 'utils/make-link'
 import CopyButton from 'components/tools/copy-button'
+import { trackLinkMade } from 'components/site-analytics'
 
 const APPS = [
     {
@@ -174,7 +175,7 @@ export default function BuilderClient() {
                 <div>
                     <div className="flex items-end justify-between gap-4 mb-3">
                         <span className="field-label mb-0" id="builder-https-label">Same link as https</span>
-                        <CopyButton value={shortlinkUrl} disabled={!shortlinkUrl} describedBy="builder-https-label" />
+                        <CopyButton value={shortlinkUrl} disabled={!shortlinkUrl} describedBy="builder-https-label" onCopy={() => trackLinkMade(rawUrl, shortlinkUrl)} />
                     </div>
                     <code className="output min-h-16" data-empty={!shortlinkUrl}>
                         {shortlinkUrl || 'Appears once the deep link is ready.'}

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { makeLink } from './make-link'
+import { makeLink, readLink } from './make-link'
+import { URL_SCHEMES } from './data/url-schemes'
 import { decode, shouldCompress } from './codec'
 
 // Reads a link back the way the /s/ and /<type>/ routes do.
@@ -89,6 +90,54 @@ describe('makeLink', () => {
             const result = shouldCompress(url, '1')
             const path = result.useCompression ? `s/${result.compressed}` : result.legacy
             expect(makeLink(url)).toBe(`https://linkopen.app/${path}`)
+        }
+    })
+})
+
+describe('readLink', () => {
+    it('reads the app link and what the page does with it', () => {
+        expect(readLink('https://linkopen.app/s/1kAHDkPYC4KYM6PAHBJAdgIzADyA')).toEqual({ url: 'obsidian://open?vault=Notes&file=Inbox', mode: 'auto' })
+        expect(readLink('https://linkopen.app/0/slack%3A%2F%2Fopen')).toEqual({ url: 'slack://open', mode: 'manual' })
+        expect(readLink('https://linkopen.app/1/slack%3A%2F%2Fopen')).toEqual({ url: 'slack://open', mode: 'auto' })
+        // Website links never open on their own
+        expect(readLink('https://linkopen.app/1/https%3A%2F%2Fexample.com')).toEqual({ url: 'https://example.com', mode: 'manual' })
+    })
+
+    it('reads links on the other hosts that open on linkopen.app', () => {
+        for (const host of ['www.linkopen.app', 'shortlink.studio', 'www.shortlink.studio']) {
+            expect(readLink(`https://${host}/0/slack%3A%2F%2Fopen`)?.url).toBe('slack://open')
+        }
+        expect(readLink('http://linkopen.app/0/slack%3A%2F%2Fopen?ref=x#y')?.url).toBe('slack://open')
+    })
+
+    it('refuses what the pages would show as invalid, or not open at all', () => {
+        for (const link of [
+            'https://example.com/s/1kAHDkPYC4KYM6PAHBJAdgIzADyA',
+            'https://linkopen.app.example.com/0/slack%3A%2F%2Fopen',
+            'ftp://linkopen.app/0/slack%3A%2F%2Fopen',
+            'https://linkopen.app/s/zzzz',
+            'https://linkopen.app/s/',
+            'https://linkopen.app/1/',
+            'https://linkopen.app/2/slack%3A%2F%2Fopen',
+            'https://linkopen.app/1/javascript%3Aalert(1)',
+            'https://linkopen.app/1/spotify',
+            'https://linkopen.app/1/%E0%A4%A',
+            'https://linkopen.app/tools',
+            'linkopen.app/0/slack%3A%2F%2Fopen',
+            'slack://open',
+            '',
+        ]) {
+            expect(readLink(link), link).toBe(null)
+        }
+    })
+
+    it('reads back every link makeLink makes', () => {
+        const urls = [...URL_SCHEMES.map(s => s.example), OBSIDIAN, 'https://example.com/login?next=%2F', 'myapp://open?q=caf%C3%A9&emoji=%F0%9F%94%97']
+        for (const url of urls) {
+            for (const auto of [true, false]) {
+                const mode = auto && !/^https?:/.test(url) ? 'auto' : 'manual'
+                expect(readLink(makeLink(url, { auto })), url).toEqual({ url, mode })
+            }
         }
     })
 })
