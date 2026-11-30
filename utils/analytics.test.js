@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isSharedLinkPath, redactSharedLinkUrl } from './analytics'
+import { isSharedLinkPath, redactSharedLinkUrl, withoutLinkParam } from './analytics'
 
 describe('isSharedLinkPath', () => {
     it('matches shared-link pages only', () => {
@@ -26,5 +26,16 @@ describe('redactSharedLinkUrl', () => {
 
     it('leaves other pages alone', () => {
         expect(redactSharedLinkUrl('https://linkopen.app/tools?ref=hn', 'x')).toBe('https://linkopen.app/tools?ref=hn')
+    })
+})
+
+describe('withoutLinkParam', () => {
+    it('drops the prefilled link and keeps the rest', () => {
+        expect(withoutLinkParam('https://linkopen.app/?url=obsidian%3A%2F%2Fopen%3Fvault%3DNotes')).toBe('https://linkopen.app/')
+        expect(withoutLinkParam('https://linkopen.app/?url=slack%3A%2F%2Fopen&mode=manual#converter')).toBe('https://linkopen.app/?mode=manual#converter')
+    })
+
+    it('leaves addresses without one alone', () => {
+        expect(withoutLinkParam('https://linkopen.app/tools?ref=hn')).toBe('https://linkopen.app/tools?ref=hn')
     })
 })

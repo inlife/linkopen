@@ -1,6 +1,8 @@
 // Shared-link pages (/s/…, /0/…, /1/…) have someone's URL in their address.
 // Analytics never get that address: Google Analytics doesn't load there, and
 // Vercel Analytics gets the path with the link replaced by the app it opens.
+// Prefill links (/?url=<app link>) carry one in the query, which both
+// analytics get removed. /privacy says all this: keep it true.
 
 export const SHARED_LINK_PATH = /^\/(s|0|1)\//
 
@@ -15,4 +17,12 @@ export function redactSharedLinkUrl(url, scheme) {
     if (!match) return url
     const label = /^[a-z][a-z0-9+.-]*$/i.test(scheme || '') ? scheme.toLowerCase() : 'unknown'
     return `${parsed.origin}/${match[1]}/${label}`
+}
+
+// https://linkopen.app/?url=obsidian%3A…&mode=manual → https://linkopen.app/?mode=manual
+export function withoutLinkParam(url) {
+    const parsed = new URL(url)
+    if (!parsed.searchParams.has('url')) return url
+    parsed.searchParams.delete('url')
+    return parsed.toString()
 }
