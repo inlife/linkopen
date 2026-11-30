@@ -37,15 +37,16 @@ https://linkopen.app/s/1kAHHUPYE4NaPAHCyBTBAXAlgOwOYFIBMAGdMZBAZyA
 - [Tools](https://linkopen.app/tools): a URL compatibility checker, a deep link builder, a Markdown link generator and a list of URL schemes for common apps.
 - [Obsidian guide](https://linkopen.app/obsidian-links): how to share links to notes in a vault.
 - README badges: `https://linkopen.app/badge/<app>.svg`, with a builder at [/tools/readme-badge](https://linkopen.app/tools/readme-badge). The badge at the top of this file is one.
-- Link API: `GET https://linkopen.app/api/link?url=…&mode=auto|manual` returns the same link the converter makes, as plain text (or JSON with `&format=json`).
-- [Integrations](https://linkopen.app/integrations): Apple Shortcuts, Raycast and the shell.
+- [Link API](https://linkopen.app/integrations/api): `GET https://linkopen.app/api/link?url=…&mode=auto|manual` returns the same link the converter makes, as plain text (or JSON with `&format=json`). It's described in OpenAPI 3.1 at [/openapi.json](https://linkopen.app/openapi.json), and the URL scheme list is at [/schemes.json](https://linkopen.app/schemes.json).
+- [Integrations](https://linkopen.app/integrations): a page for each, from Apple Shortcuts, Raycast and the shell to the Obsidian plugin. Every page is built from an entry in [`utils/data/integrations.js`](utils/data/integrations.js), which documents the format.
+- [Brand kit](https://linkopen.app/brand): the icon in every size, store tiles, a screenshot frame and listing text.
 - Obsidian plugin: copies a link to the current note, heading or block. Install it from Obsidian's community plugins ([directory page](https://community.obsidian.md/plugins/linkopen)). The source is in [inlife/obsidian-linkopen](https://github.com/inlife/obsidian-linkopen).
 
 ## Privacy
 
 There's no database and no accounts. The URL lives inside the link, so LinkOpen has nothing to store. It is compressed, not encrypted: anyone who has the link can read the URL in it.
 
-Analytics never get the link itself. Shared-link pages (`/s/…`, `/0/…`, `/1/…`) don't load Google Analytics, and Vercel Analytics records them with the link replaced by the app it opens, for example `/s/obsidian` (see [`utils/analytics.js`](utils/analytics.js)). They also send only `https://linkopen.app/` as the referrer. The rest of the site uses Google Analytics and Vercel Analytics; Google Analytics sets cookies to count visits.
+Analytics never get the link itself. Shared-link pages (`/s/…`, `/0/…`, `/1/…`) don't load Google Analytics, and Vercel Analytics records them with the link replaced by the app it opens, for example `/s/obsidian` (see [`utils/analytics.js`](utils/analytics.js)). They also send only `https://linkopen.app/` as the referrer. The rest of the site uses Google Analytics and Vercel Analytics; Google Analytics sets cookies to count visits. The full policy is at [linkopen.app/privacy](https://linkopen.app/privacy).
 
 ## Development
 

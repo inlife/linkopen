@@ -1,3 +1,5 @@
+import { INTEGRATIONS } from 'utils/data/integrations'
+
 // No lastModified: stamping every URL with the build time tells search engines
 // every page changes on every deploy, which they learn to ignore.
 
@@ -47,6 +49,16 @@ export default function sitemap() {
             url: `${baseUrl}/tools/${slug}`,
             changeFrequency: 'monthly',
             priority: 0.6,
+        })),
+        ...INTEGRATIONS.map(({ slug }) => ({
+            url: `${baseUrl}/integrations/${slug}`,
+            changeFrequency: 'monthly',
+            priority: 0.6,
+        })),
+        ...['privacy', 'terms', 'brand'].map(page => ({
+            url: `${baseUrl}/${page}`,
+            changeFrequency: 'yearly',
+            priority: 0.3,
         })),
     ]
 }

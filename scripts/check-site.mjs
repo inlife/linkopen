@@ -39,6 +39,8 @@ for (const path of [
     '/', '/about', '/contact', '/tools', '/obsidian-links', '/integrations',
     '/tools/url-compatibility-checker', '/tools/deep-link-builder',
     '/tools/markdown-link-generator', '/tools/url-scheme-registry', '/tools/readme-badge',
+    '/integrations/api', '/integrations/obsidian', '/privacy', '/terms', '/brand',
+    '/openapi.json', '/schemes.json', '/brand/icon-128.png', '/brand/tile-440x280.png',
     '/sitemap.xml', '/robots.txt', '/llms.txt', '/a1cccb780ba2cbcb2e123d0e037f417d.txt',
 ]) {
     check(`page ${path}`, async () => {
