@@ -1,0 +1,317 @@
+// Every integration on linkopen.app. The hub (/integrations), each page
+// (/integrations/<slug>) and the sitemap are built from this list, so a new
+// integration needs only a new entry here, plus its screenshots in
+// public/integrations/<slug>/. utils/data/integrations.test.js checks every entry.
+//
+// An entry:
+//
+//   slug       The page's address, /integrations/<slug>: lowercase words and hyphens.
+//              Never change it once the page is live.
+//   name       The page and card title: 'Raycast', 'VS Code', 'Apple Shortcuts'.
+//   group      Where the card sits on the hub: one of the GROUPS ids below.
+//   summary    One sentence, at most 160 characters. The card's text, the line under the
+//              page title, and the page's description for search engines.
+//   platforms  Where it runs, in a few words: 'macOS', 'iPhone and iPad', 'Any language'.
+//   sends      What leaves the user's device, in one sentence. Integrations send nothing
+//              except the call to the LinkOpen API (see /privacy), so this is either the
+//              API call or nothing.
+//   install    Optional { label, url }: where to get it, usually its store listing. The
+//              label is the button's words: 'Get it from the Raycast Store'.
+//   source     Optional: the URL of its source code.
+//   anchors    Optional: old /integrations#<id> anchors that should open this page.
+//   sections   The page body, in order. Each section is { title, body, aside }:
+//
+//     body   A list of blocks. A string is a paragraph; { steps: [...] } is a numbered
+//            list; { list: [...] } a bulleted one; { table: { head: [...], rows: [[...]] } }
+//            a table. Text can use `code`, [a link](/path) and **a button or menu name**.
+//     aside  Optional list of what sits beside the text:
+//              { code, label }              a snippet with a copy button
+//              { response }                 the output of the snippet before it
+//              { image, alt, width, height } a screenshot, image path under public/
+//              { fragment }                 a drawn piece of an app's interface from
+//                                           components/home-fragments.js, by name
+//
+// Every response shown is real output: the snippet above it was run against the live
+// API. If you change a snippet, run it again and paste what it prints.
+
+export const GROUPS = [
+    { id: 'mac', title: 'Mac and iPhone' },
+    { id: 'notes', title: 'Notes apps' },
+    { id: 'editors', title: 'Code editors' },
+    { id: 'browsers', title: 'Browsers' },
+    { id: 'automation', title: 'Automation' },
+    { id: 'ai', title: 'AI assistants' },
+    { id: 'chat', title: 'Chat and docs' },
+    { id: 'build', title: 'Build your own' },
+]
+
+const API_CALL = 'The app link, to the LinkOpen API. Nothing else.'
+
+export const INTEGRATIONS = [
+    {
+        slug: 'apple-shortcuts',
+        name: 'Apple Shortcuts',
+        group: 'mac',
+        summary: 'A shortcut for iPhone and iPad that turns an app link from the share sheet or the clipboard into an https link.',
+        platforms: 'iPhone and iPad',
+        sends: API_CALL,
+        anchors: ['shortcuts'],
+        sections: [
+            {
+                title: 'Build the shortcut',
+                body: [
+                    'It takes an app link from the share sheet, or from the clipboard when nothing was shared, and copies the https link.',
+                    {
+                        steps: [
+                            'In the Shortcuts app, create a shortcut. Open its **Details** and turn on **Show in Share Sheet**. An input action appears at the top.',
+                            'In the input action, tap **Any** and keep only text and URLs. Then tap **Continue** in the same action and choose **Get Clipboard**.',
+                            'Add the action that URL-encodes text (search the actions for “encode”) and give it the shortcut’s input.',
+                            'Add a **URL** action: the address shown here, followed by the encoded text from step 3. For links that ask first, add `&mode=manual` at the end.',
+                            'Add **Get Contents of URL**. It calls the URL from step 4 and gets the link back.',
+                            'Add **Copy to Clipboard**.',
+                        ],
+                    },
+                    'Use it from the share sheet on a selected app link, or copy an app link and run the shortcut from the Shortcuts app.',
+                ],
+                aside: [
+                    { label: 'URL action, step 4', code: 'https://linkopen.app/api/link?url=' },
+                ],
+            },
+        ],
+    },
+    {
+        slug: 'raycast-script',
+        name: 'Raycast script',
+        group: 'mac',
+        summary: 'A Raycast Script Command for the Mac: paste an app link, press Enter, and the https link is on your clipboard.',
+        platforms: 'macOS',
+        sends: API_CALL,
+        anchors: ['raycast'],
+        sections: [
+            {
+                title: 'Add the script',
+                body: [
+                    'A [Script Command](https://github.com/raycast/script-commands) for Raycast on a Mac. Save it as `linkopen.sh` in a folder of its own. In Raycast settings, open Extensions, click the plus button, choose **Add Script Directory** and pick that folder.',
+                    'Run **Copy LinkOpen Link**, paste an app link, press Enter, and the https link is on your clipboard. If Raycast can’t run the script, make it executable with `chmod +x linkopen.sh`.',
+                ],
+                aside: [
+                    {
+                        label: 'linkopen.sh',
+                        code: `#!/bin/bash
+
+# Required parameters:
+# @raycast.schemaVersion 1
+# @raycast.title Copy LinkOpen Link
+# @raycast.mode silent
+
+# Optional parameters:
+# @raycast.packageName LinkOpen
+# @raycast.argument1 { "type": "text", "placeholder": "App link" }
+
+# Documentation:
+# @raycast.description Turn an app link into an https link and copy it.
+
+link=$(curl -sS -G https://linkopen.app/api/link --data-urlencode "url=$1")
+
+case "$link" in
+  https://*)
+    printf '%s' "$link" | pbcopy
+    echo "Copied $link"
+    ;;
+  *)
+    echo "$link"
+    exit 1
+    ;;
+esac`,
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        slug: 'obsidian',
+        name: 'Obsidian',
+        group: 'notes',
+        summary: 'A community plugin that copies a LinkOpen link to the current note, heading or block, straight from Obsidian.',
+        platforms: 'Desktop and mobile',
+        sends: 'Nothing. Links are made on your device.',
+        install: { label: 'Get it from Obsidian’s directory', url: 'https://community.obsidian.md/plugins/linkopen' },
+        source: 'https://github.com/inlife/obsidian-linkopen',
+        anchors: ['obsidian'],
+        sections: [
+            {
+                title: 'What it does',
+                body: [
+                    'The plugin adds three commands: copy a link to the current note, to the heading or block under the cursor, or a Markdown link to the note. It also adds a “Copy LinkOpen link” item to the file menu. Links are built on your device; the plugin makes no network calls.',
+                    'For more on the links themselves, see [Sharing Obsidian links](/obsidian-links).',
+                ],
+                aside: [{ fragment: 'PluginFragment' }],
+            },
+            {
+                title: 'Install',
+                body: [
+                    'In Obsidian, open **Settings › Community plugins**, select **Browse** and search for LinkOpen. It also has a page in the [community directory](https://community.obsidian.md/plugins/linkopen).',
+                    'The source is at [github.com/inlife/obsidian-linkopen](https://github.com/inlife/obsidian-linkopen).',
+                ],
+            },
+        ],
+    },
+    {
+        slug: 'api',
+        name: 'API',
+        group: 'build',
+        summary: 'Send an app link to GET /api/link and get the https link back, as plain text or JSON. No key, no account.',
+        platforms: 'Any language',
+        sends: 'The app link, to linkopen.app. The API works the link out from it and stores nothing.',
+        anchors: ['api'],
+        sections: [
+            {
+                title: 'Make a link',
+                body: [
+                    'Send an app link to `GET /api/link` and get the https link back as plain text. It follows the same rules as the [converter](/).',
+                    {
+                        table: {
+                            head: ['Parameter', 'Values', 'Notes'],
+                            rows: [
+                                ['`url`', 'required', 'The app link, up to 2048 characters. URL-encode it; curl’s `--data-urlencode` does that for you.'],
+                                ['`mode`', 'auto | manual', 'auto (the default) opens the app as soon as the link is clicked. manual shows a page with an Open link button first. Links to websites (http, https) always come back as manual.'],
+                                ['`format`', 'text | json', 'text (the default) returns just the link. json returns `{"link", "url", "mode"}`, where mode is the one the link actually got.'],
+                            ],
+                        },
+                    },
+                ],
+                aside: [
+                    {
+                        label: 'curl',
+                        code: `curl -G https://linkopen.app/api/link \\
+  --data-urlencode 'url=obsidian://open?vault=Notes&file=Projects%2FRoadmap'`,
+                    },
+                    { response: 'https://linkopen.app/s/1kAHDkPYC4KYM6PAHAFATmAVlAxhGBSATAGIBKYAhgCYC2pADkA' },
+                    {
+                        label: 'curl, a manual link as JSON',
+                        code: `curl -G https://linkopen.app/api/link \\
+  --data-urlencode 'url=slack://channel?team=T0001&id=C0001' \\
+  -d mode=manual -d format=json`,
+                    },
+                    { response: '{"link":"https://linkopen.app/0/slack%3A%2F%2Fchannel%3Fteam%3DT0001%26id%3DC0001","url":"slack://channel?team=T0001&id=C0001","mode":"manual"}' },
+                    {
+                        label: 'JavaScript',
+                        code: `const params = new URLSearchParams({ url: 'obsidian://open?vault=Notes&file=Roadmap' })
+const res = await fetch(\`https://linkopen.app/api/link?\${params}\`)
+const link = await res.text()`,
+                    },
+                ],
+            },
+            {
+                title: 'Errors',
+                body: [
+                    'A request LinkOpen can’t make a link from gets status 400 and a short message, as plain text, or as `{"error": "…"}` with `format=json`. The messages:',
+                    {
+                        list: [
+                            '`url is missing`',
+                            '`url is longer than 2048 characters`',
+                            '`url must start with a scheme, like obsidian:`, for stray text such as a note title',
+                            '`javascript: links are not allowed`, and the same for `data:` and `vbscript:`',
+                            '`mode must be auto or manual`',
+                            '`format must be text or json`, always as plain text',
+                        ],
+                    },
+                ],
+                aside: [
+                    {
+                        label: 'curl, a link without a scheme',
+                        code: `curl -G https://linkopen.app/api/link \\
+  --data-urlencode 'url=Roadmap' -d format=json`,
+                    },
+                    { response: '{"error":"url must start with a scheme, like obsidian:"}' },
+                ],
+            },
+            {
+                title: 'CORS and caching',
+                body: [
+                    'Responses send `Access-Control-Allow-Origin: *`, so a web page on any site can call the API with `fetch`. Successful responses may be cached for a day. The API doesn’t save the URL; the link is worked out from it on each request.',
+                    'The API is described in OpenAPI 3.1 at [/openapi.json](/openapi.json), for GPT actions, automation platforms and API catalogs. The app link formats from the [URL scheme list](/tools/url-scheme-registry) are at [/schemes.json](/schemes.json).',
+                ],
+                aside: [
+                    {
+                        label: 'curl, the headers that matter',
+                        code: `curl -sS -D - -o /dev/null -G https://linkopen.app/api/link \\
+  --data-urlencode 'url=slack://open' | grep -iE '^(access-control|cache-control)'`,
+                    },
+                    { response: 'access-control-allow-origin: *\ncache-control: public, max-age=86400' },
+                ],
+            },
+        ],
+    },
+    {
+        slug: 'prefill-link',
+        name: 'Prefill link',
+        group: 'build',
+        summary: 'A link that opens the LinkOpen converter with an app link already filled in, for docs, buttons and bookmarks.',
+        platforms: 'Any browser',
+        sends: 'The app link, in the converter’s address. The page makes the link in your browser.',
+        anchors: ['prefill'],
+        sections: [
+            {
+                title: 'Make one',
+                body: [
+                    'To send someone to the converter with a link already filled in, put the app link in `?url=`, URL-encoded.',
+                    'Add `&mode=manual` to turn off auto-redirect. Encode the whole app link: an unencoded `&` inside it would cut it short.',
+                ],
+                aside: [
+                    { label: 'URL', code: 'https://linkopen.app/?url=obsidian%3A%2F%2Fopen%3Fvault%3DNotes%26file%3DProjects%252FRoadmap' },
+                ],
+            },
+        ],
+    },
+    {
+        slug: 'shell',
+        name: 'Shell',
+        group: 'build',
+        summary: 'A zsh and bash function that turns an app link into an https link from the terminal, ready to pipe to the clipboard.',
+        platforms: 'macOS and Linux',
+        sends: API_CALL,
+        anchors: ['shell'],
+        sections: [
+            {
+                title: 'Add the function',
+                body: [
+                    'For macOS and Linux. Add the function to `~/.zshrc` or `~/.bashrc`.',
+                    'Keep the app link in single quotes so the shell leaves `&` and `?` alone. When piped, the output has no trailing newline, so `pbcopy` on macOS, or `xclip -selection clipboard` or `wl-copy` on Linux, copies just the link.',
+                ],
+                aside: [
+                    {
+                        label: 'zsh / bash',
+                        code: `# Usage: linkopen 'obsidian://open?vault=Notes&file=Roadmap' [manual]
+linkopen() {
+  local link
+  link=$(curl -sS -G https://linkopen.app/api/link \\
+    --data-urlencode "url=$1" \\
+    --data-urlencode "mode=\${2:-auto}") || return 1
+  case "$link" in
+    https://*) ;;
+    *) echo "linkopen: $link" >&2; return 1 ;;
+  esac
+  if [ -t 1 ]; then echo "$link"; else printf '%s' "$link"; fi
+}`,
+                    },
+                    {
+                        label: 'Usage',
+                        code: `linkopen 'obsidian://open?vault=Notes&file=Roadmap'
+linkopen 'slack://channel?team=T0001&id=C0001' manual
+linkopen 'zoommtg://zoom.us/join?action=join&confno=123456789' | pbcopy`,
+                    },
+                ],
+            },
+        ],
+    },
+]
+
+export function integrationBySlug(slug) {
+    return INTEGRATIONS.find(i => i.slug === slug)
+}
+
+// Old /integrations#<id> anchors → the slug of the page that holds that section now
+export function anchorRedirects() {
+    return Object.fromEntries(INTEGRATIONS.flatMap(i => (i.anchors || []).map(a => [a, i.slug])))
+}

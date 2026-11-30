@@ -89,7 +89,7 @@ export default function ObsidianLinksPage() {
                     <li>Clicking it opens a page on linkopen.app, which passes the original link on to Obsidian.</li>
                 </ol>
                 <p>
-                    To skip the converter, the <a href="/integrations#obsidian">LinkOpen plugin</a> copies the https link straight from Obsidian, for a note, a heading or a block. Find it under Settings › Community plugins by searching for LinkOpen.
+                    To skip the converter, the <a href="/integrations/obsidian">LinkOpen plugin</a> copies the https link straight from Obsidian, for a note, a heading or a block. Find it under Settings › Community plugins by searching for LinkOpen.
                 </p>
             </DocSection>
 
