@@ -1,4 +1,5 @@
 import PageShell from 'components/page-shell'
+import TextSections from 'components/text-sections'
 import { PastedDoc } from 'components/home-fragments'
 
 export const metadata = {
@@ -62,7 +63,7 @@ const SECTIONS = [
         body: (
             <>
                 <p>LinkOpen doesn’t store links. There is no database, no server-side storage and no user accounts: your URL is compressed into the link itself, and the page you land on decodes it.</p>
-                <p>The site does use analytics, but never on the link itself. Shared-link pages don’t load Google Analytics, and Vercel Analytics records them with the link replaced by the app it opens, for example /s/obsidian. The rest of the site uses both; Google Analytics sets cookies to count visits. The code is open source, so you can check all of this yourself.</p>
+                <p>The site does use analytics, but never on the link itself. Shared-link pages don’t load Google Analytics, and Vercel Analytics records them with the link replaced by the app it opens, for example /s/obsidian. The rest of the site uses both; Google Analytics sets cookies to count visits. The code is open source, so you can check all of this yourself. The <a href="/privacy">privacy page</a> has the details.</p>
             </>
         ),
     },
@@ -87,16 +88,7 @@ export default function AboutPage() {
             intro="Apps like Slack, Obsidian and Zoom have their own links, and most wikis, emails and chats turn them into plain text. LinkOpen makes them normal https links that those tools keep."
             aside={<PastedDoc />}
         >
-            <section aria-label="About LinkOpen" className="ground-paper py-20 sm:py-32">
-                <div className="frame grid gap-16 sm:gap-24">
-                    {SECTIONS.map(sec => (
-                        <section key={sec.id} id={sec.id} aria-labelledby={`${sec.id}-title`} className="grid grid-cols-1 md:grid-cols-12 gap-x-10 gap-y-5 scroll-mt-4">
-                            <h2 id={`${sec.id}-title`} className="md:col-span-5 text-lead font-semibold">{sec.title}</h2>
-                            <div className="prose md:col-span-7 min-w-0" data-rise>{sec.body}</div>
-                        </section>
-                    ))}
-                </div>
-            </section>
+            <TextSections label="About LinkOpen" sections={SECTIONS} />
         </PageShell>
     )
 }

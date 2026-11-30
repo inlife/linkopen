@@ -11,6 +11,12 @@ const LINKS = [
     { href: 'https://github.com/inlife/linkopen', label: 'Source on GitHub', external: true },
 ]
 
+const SMALL_PRINT = [
+    { href: '/privacy', label: 'Privacy' },
+    { href: '/terms', label: 'Terms' },
+    { href: '/brand', label: 'Brand kit' },
+]
+
 const Arrow = () => (
     <svg className="nudge" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
         <path d="M5 12h14M13 6l6 6-6 6" />
@@ -23,7 +29,7 @@ export default function Footer({ compact = false, invite = 'Got an app link to s
             <footer className="ground-night">
                 <div className="frame py-6 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between text-small">
                     <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
-                        {LINKS.slice(0, 5).map(l => (
+                        {[...LINKS.slice(0, 5), ...SMALL_PRINT.slice(0, 2)].map(l => (
                             <a key={l.href} href={l.href} className="link">{l.label}</a>
                         ))}
                     </nav>
@@ -61,9 +67,14 @@ export default function Footer({ compact = false, invite = 'Got an app link to s
                     </nav>
                 </div>
 
-                <div className="mt-24 sm:mt-32 flex flex-col sm:flex-row gap-2 sm:justify-between text-small text-soft">
+                <div className="mt-24 sm:mt-32 flex flex-col sm:flex-row gap-x-8 gap-y-3 sm:justify-between text-small text-soft">
                     <p>Free and open source under the MIT licence. No accounts, no database.</p>
-                    <p>Made by <a href="https://twitter.com/inlife360" className="link" target="_blank" rel="noopener">inlife</a></p>
+                    <nav aria-label="Small print" className="flex flex-wrap gap-x-5 gap-y-2">
+                        {SMALL_PRINT.map(l => (
+                            <a key={l.href} href={l.href} className="link">{l.label}</a>
+                        ))}
+                        <span>Made by <a href="https://twitter.com/inlife360" className="link" target="_blank" rel="noopener">inlife</a></span>
+                    </nav>
                 </div>
             </div>
 
