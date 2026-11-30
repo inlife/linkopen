@@ -1,10 +1,12 @@
-import { makeLink } from 'utils/make-link'
+import { makeLink, readLink } from 'utils/make-link'
 import { isWebUrl, schemeOf } from 'utils/link-policy'
 
 // GET /api/link?url=<app link>&mode=auto|manual&format=text|json
+// GET /api/link?link=<LinkOpen link>&format=text|json
 //
-// Returns the same link the converter makes. Nothing is stored, and the URL is
-// never logged. Documented on /integrations/api and in utils/openapi.js.
+// Returns the same link the converter makes, or reads the app link back out
+// of a LinkOpen link. Nothing is stored, and no link is ever logged.
+// Documented on /integrations/api and in utils/openapi.js.
 
 const MAX_URL_LENGTH = 2048
 const MODES = ['auto', 'manual']
@@ -38,6 +40,16 @@ export function GET(request) {
     const json = format === 'json'
 
     if (!FORMATS.includes(format)) return fail('format must be text or json', false)
+
+    // Reading a link back. Comes before the mode check: a decode ignores mode.
+    const given = (params.get('link') || '').trim()
+    if (given) {
+        if (params.get('url')) return fail('send url or link, not both', json)
+        if (given.length > MAX_URL_LENGTH) return fail(`link is longer than ${MAX_URL_LENGTH} characters`, json)
+        const target = readLink(given)
+        if (!target) return fail('link is not a LinkOpen link', json)
+        return respond(200, json, target.url, { link: given, url: target.url, mode: target.mode })
+    }
 
     const mode = params.get('mode') || 'auto'
     if (!MODES.includes(mode)) return fail('mode must be auto or manual', json)

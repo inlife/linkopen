@@ -135,6 +135,19 @@ check('api: https link is forced to manual', async () => {
     expect(type === '0', `type ${type}`)
 })
 
+check('api: a link reads back to its app link', async () => {
+    const made = (await (await api({ url: APP_LINK })).text()).trim()
+    const res = await api({ link: made, format: 'json' })
+    const body = await res.json()
+    expect(res.status === 200, `status ${res.status}`)
+    expect(body.url === APP_LINK && body.mode === 'auto', `read ${JSON.stringify(body)}`)
+})
+
+check('api: another site’s link is refused', async () => {
+    const res = await api({ link: 'https://example.com/1/slack%3A%2F%2Fopen' })
+    expect(res.status === 400, `status ${res.status}`)
+})
+
 check('api: javascript: is refused', async () => {
     const res = await api({ url: 'javascript:alert(1)' })
     expect(res.status === 400, `status ${res.status}`)

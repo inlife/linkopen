@@ -14,7 +14,7 @@ How it works: paste a custom scheme link into the converter and copy the https l
 - [URL scheme list](https://linkopen.app/tools/url-scheme-registry): deep link formats for common apps, with examples and links to official docs
 - [README badge maker](https://linkopen.app/tools/readme-badge): "Open in VS Code", "Open in Obsidian" and other README badges that link through https, so GitHub keeps the link
 - [Integrations](https://linkopen.app/integrations): every integration, each with its own page: Apple Shortcuts, a Raycast script, the shell, the Obsidian plugin, a converter prefill link (/?url=…) and the HTTP API
-- [Link API](https://linkopen.app/integrations/api): GET /api/link?url=…&mode=auto|manual&format=text|json, plain-text or JSON response, CORS open, no key
+- [Link API](https://linkopen.app/integrations/api): GET /api/link?url=…&mode=auto|manual&format=text|json makes a link, GET /api/link?link=… reads one back; plain-text or JSON response, CORS open, no key
 - [OpenAPI description](https://linkopen.app/openapi.json): the link API in OpenAPI 3.1
 - [App link formats as JSON](https://linkopen.app/schemes.json): the URL scheme list, machine-readable
 - [About](https://linkopen.app/about): how it works, what is stored, what the site tracks

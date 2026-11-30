@@ -160,9 +160,9 @@ esac`,
         slug: 'api',
         name: 'API',
         group: 'build',
-        summary: 'Send an app link to GET /api/link and get the https link back, as plain text or JSON. No key, no account.',
+        summary: 'Send an app link to GET /api/link and get the https link back, or send a LinkOpen link and get the app link. No key, no account.',
         platforms: 'Any language',
-        sends: 'The app link, to linkopen.app. The API works the link out from it and stores nothing.',
+        sends: 'The app link or the LinkOpen link, to linkopen.app. The API works the answer out from it and stores nothing.',
         anchors: ['api'],
         sections: [
             {
@@ -173,7 +173,7 @@ esac`,
                         table: {
                             head: ['Parameter', 'Values', 'Notes'],
                             rows: [
-                                ['`url`', 'required', 'The app link, up to 2048 characters. URL-encode it; curl’s `--data-urlencode` does that for you.'],
+                                ['`url`', 'required', 'The app link, up to 2048 characters. URL-encode it; curl’s `--data-urlencode` does that for you. To read a link back, send `link` instead.'],
                                 ['`mode`', 'auto | manual', 'auto (the default) opens the app as soon as the link is clicked. manual shows a page with an Open link button first. Links to websites (http, https) always come back as manual.'],
                                 ['`format`', 'text | json', 'text (the default) returns just the link. json returns `{"link", "url", "mode"}`, where mode is the one the link actually got.'],
                             ],
@@ -203,9 +203,40 @@ const link = await res.text()`,
                 ],
             },
             {
+                title: 'Read a link back',
+                body: [
+                    'Send a LinkOpen link as `link` instead of `url` and get the app link inside it. Links on www.linkopen.app and the old shortlink.studio address work too.',
+                    {
+                        table: {
+                            head: ['Parameter', 'Values', 'Notes'],
+                            rows: [
+                                ['`link`', 'required', 'The LinkOpen link, up to 2048 characters, URL-encoded. Send `url` or `link`, not both.'],
+                                ['`format`', 'text | json', 'text (the default) returns just the app link. json returns `{"link", "url", "mode"}`, where mode says what the link does when clicked.'],
+                            ],
+                        },
+                    },
+                    '`mode` is ignored here: the link already has one. Website links always read back as manual, since their page asks before it goes on.',
+                ],
+                aside: [
+                    {
+                        label: 'curl',
+                        code: `curl -G https://linkopen.app/api/link \\
+  --data-urlencode 'link=https://linkopen.app/0/slack%3A%2F%2Fopen'`,
+                    },
+                    { response: 'slack://open' },
+                    {
+                        label: 'curl, as JSON',
+                        code: `curl -G https://linkopen.app/api/link \\
+  --data-urlencode 'link=https://linkopen.app/s/1kAHDkPYC4KYM6PAHAFATmAVlAxhGBSATAGIBKYAhgCYC2pADkA' \\
+  -d format=json`,
+                    },
+                    { response: '{"link":"https://linkopen.app/s/1kAHDkPYC4KYM6PAHAFATmAVlAxhGBSATAGIBKYAhgCYC2pADkA","url":"obsidian://open?vault=Notes&file=Projects%2FRoadmap","mode":"auto"}' },
+                ],
+            },
+            {
                 title: 'Errors',
                 body: [
-                    'A request LinkOpen can’t make a link from gets status 400 and a short message, as plain text, or as `{"error": "…"}` with `format=json`. The messages:',
+                    'A request LinkOpen can’t make a link from, or read one from, gets status 400 and a short message, as plain text, or as `{"error": "…"}` with `format=json`. The messages:',
                     {
                         list: [
                             '`url is missing`',
@@ -214,6 +245,9 @@ const link = await res.text()`,
                             '`javascript: links are not allowed`, and the same for `data:` and `vbscript:`',
                             '`mode must be auto or manual`',
                             '`format must be text or json`, always as plain text',
+                            '`send url or link, not both`',
+                            '`link is longer than 2048 characters`',
+                            '`link is not a LinkOpen link`, for any other address, and for a LinkOpen link whose page would say it’s broken',
                         ],
                     },
                 ],
@@ -229,7 +263,7 @@ const link = await res.text()`,
             {
                 title: 'CORS and caching',
                 body: [
-                    'Responses send `Access-Control-Allow-Origin: *`, so a web page on any site can call the API with `fetch`. Successful responses may be cached for a day. The API doesn’t save the URL; the link is worked out from it on each request.',
+                    'Responses send `Access-Control-Allow-Origin: *`, so a web page on any site can call the API with `fetch`. Successful responses may be cached for a day. The API doesn’t save the links it’s sent; the answer is worked out on each request.',
                     'The API is described in OpenAPI 3.1 at [/openapi.json](/openapi.json), for GPT actions, automation platforms and API catalogs. The app link formats from the [URL scheme list](/tools/url-scheme-registry) are at [/schemes.json](/schemes.json).',
                 ],
                 aside: [

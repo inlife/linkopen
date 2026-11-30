@@ -25,6 +25,21 @@ describe('/openapi.json describes /api/link as it behaves', () => {
         }
     })
 
+    it('ignores mode when reading a link back', async () => {
+        const res = await call({ link: 'https://linkopen.app/0/slack%3A%2F%2Fopen', mode: 'fast', format: 'json' })
+        expect(await res.json()).toEqual({ link: 'https://linkopen.app/0/slack%3A%2F%2Fopen', url: 'slack://open', mode: 'manual' })
+    })
+
+    it('reads back every link it makes', async () => {
+        for (const url of ['obsidian://open?vault=Notes&file=Inbox', 'slack://open', 'https://example.com/login', 'spotify:track:6rqhFgbbKwnb9MLmUQDhG6']) {
+            for (const mode of ['auto', 'manual']) {
+                const made = await (await call({ url, mode, format: 'json' })).json()
+                const read = await (await call({ link: made.link, format: 'json' })).json()
+                expect(read).toEqual(made)
+            }
+        }
+    })
+
     it('rejects the values the parameters leave out', async () => {
         expect(param('mode').schema.enum).toEqual(['auto', 'manual'])
         expect(param('format').schema.enum).toEqual(['text', 'json'])
@@ -34,8 +49,12 @@ describe('/openapi.json describes /api/link as it behaves', () => {
 
     it('has the length limit and every error message the route gives', async () => {
         const max = param('url').schema.maxLength
+        expect(param('link').schema.maxLength).toBe(max)
         expect((await call({ url: 'x:' + 'a'.repeat(max - 2) })).status).toBe(200)
         expect((await call({ url: 'x:' + 'a'.repeat(max - 1) })).status).toBe(400)
+        const link = 'https://linkopen.app/0/x%3A'
+        expect((await call({ link: link + 'a'.repeat(max - link.length) })).status).toBe(200)
+        expect((await call({ link: link + 'a'.repeat(max - link.length + 1) })).status).toBe(400)
 
         const messages = OPENAPI.components.schemas.ErrorMessage.examples
         const given = await Promise.all([
@@ -45,6 +64,9 @@ describe('/openapi.json describes /api/link as it behaves', () => {
             { url: 'javascript:alert(1)' },
             { url: 'slack://open', mode: 'fast' },
             { url: 'slack://open', format: 'xml' },
+            { url: 'slack://open', link: 'https://linkopen.app/0/slack%3A%2F%2Fopen' },
+            { link: 'https://linkopen.app/0/' + 'a'.repeat(max) },
+            { link: 'https://example.com/0/slack%3A%2F%2Fopen' },
         ].map(async q => (await call(q)).text()))
         expect(given).toEqual(messages)
     })
