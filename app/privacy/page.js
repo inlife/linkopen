@@ -13,7 +13,8 @@ export const metadata = {
 }
 
 // Say only what's true, and check it against the code when either changes:
-// utils/analytics.js and components/site-analytics.js (analytics),
+// utils/analytics.js, utils/link-pattern.js, components/site-analytics.js and
+// next.config.js (analytics),
 // app/api/link/route.js (the API), app/contact/page.js (the form).
 const UPDATED = '30 November 2026'
 
@@ -24,7 +25,7 @@ const SECTIONS = [
         body: (
             <>
                 <p>LinkOpen doesn’t store links. There is no database and there are no accounts. The app link is compressed into the https link itself, and the page that link opens on linkopen.app reads it from the address and hands it to the app.</p>
-                <p>The <a href="/">converter</a> and the <a href="/tools">tools</a> make links in your browser; what you type into them isn’t sent anywhere.</p>
+                <p>The <a href="/">converter</a> and the <a href="/tools">tools</a> make links in your browser; what you type into them isn’t sent anywhere. When you copy a link, the analytics count its pattern, without anything in it: see below.</p>
                 <p>A link is compressed, not encrypted. Anyone who has a LinkOpen link can read the app link inside it, so share it only where you’d share the app link itself.</p>
             </>
         ),
@@ -35,8 +36,17 @@ const SECTIONS = [
         body: (
             <>
                 <p>The site counts visits with Google Analytics and Vercel Analytics. Google Analytics sets cookies to tell visits apart; Vercel Analytics uses none.</p>
-                <p>Neither gets the links. Pages that open a shared link, whose addresses start with <code>/s/</code>, <code>/0/</code> or <code>/1/</code>, don’t load Google Analytics, and Vercel Analytics records them with the link replaced by the kind of app it opens, for example <code>/s/obsidian</code>.</p>
-                <p>Sites you go on to from linkopen.app see only <code>https://linkopen.app/</code> as the page you came from, never the full address.</p>
+                <p>Neither gets a link. Pages that open a shared link, whose addresses start with <code>/s/</code>, <code>/0/</code> or <code>/1/</code>, don’t load Google Analytics, and Vercel Analytics records them with the link replaced by the kind of app it opens, for example <code>/s/obsidian</code>. The same goes for the converter’s address when a link is filled into it (<code>/?url=…</code>): Google Analytics doesn’t load, and Vercel Analytics records the address without the link.</p>
+                <p>When you copy a link from the converter or the deep link builder, both count the link’s pattern: what kind of link it is, never what’s in it. <code>obsidian://open?vault=Work&amp;file=Plans</code> is counted as <code>obsidian://open?file&amp;vault</code>. The pattern keeps:</p>
+                <ul>
+                    <li>the scheme, like <code>obsidian</code> or <code>slack</code>;</li>
+                    <li>the host, if it’s an action that apps on the <a href="/tools/url-scheme-registry">scheme list</a> use, like <code>open</code>, or a domain, like <code>zoom.us</code>, without any account name in front of it: <code>acme.slack.com</code> is counted as <code>*.slack.com</code>;</li>
+                    <li>the path, with each part replaced by <code>:id</code> or <code>:text</code>;</li>
+                    <li>the names of the query parameters, without their values;</li>
+                    <li>whether the link opens the app right away or asks first, and whether it’s shortened.</li>
+                </ul>
+                <p>Vault and file names, IDs, tokens, user names and every other value stay out. The counts show which apps people link to and how to keep their links short.</p>
+                <p>Sites you go on to from linkopen.app see only <code>https://linkopen.app/</code> as the page you came from, never the full address. An address with a link in it doesn’t pass it on to the next page on this site either.</p>
                 <p>Google’s use of the data is covered by <a href="https://policies.google.com/privacy">Google’s privacy policy</a>, and Google offers a <a href="https://tools.google.com/dlpage/gaoptout">browser add-on</a> to opt out of Google Analytics everywhere.</p>
             </>
         ),
@@ -74,7 +84,7 @@ const SECTIONS = [
     {
         id: 'changes',
         title: 'Changes and questions',
-        body: <p>When this page changes, the date at the top changes with it. The code is open source at <a href="https://github.com/inlife/linkopen">github.com/inlife/linkopen</a>, so you can check all of this yourself. Questions go through the <a href="/contact">contact page</a>.</p>,
+        body: <p>When this page changes, the date at the top changes with it. The code is open source at <a href="https://github.com/inlife/linkopen">github.com/inlife/linkopen</a>, so you can check all of this yourself. Questions go to <a href="mailto:hello@linkopen.app">hello@linkopen.app</a> or through the <a href="/contact">contact page</a>.</p>,
     },
 ]
 
@@ -88,7 +98,7 @@ export default function PrivacyPage() {
             aside={<Facts items={[
                 ['Links stored', 'None'],
                 ['Accounts', 'None'],
-                ['Analytics', 'Google Analytics and Vercel Analytics, never with the link'],
+                ['Analytics', 'Google Analytics and Vercel Analytics. They count link patterns, never links'],
                 ['Last updated', UPDATED],
             ]} />}
         >

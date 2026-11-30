@@ -46,7 +46,7 @@ https://linkopen.app/s/1kAHHUPYE4NaPAHCyBTBAXAlgOwOYFIBMAGdMZBAZyA
 
 There's no database and no accounts. The URL lives inside the link, so LinkOpen has nothing to store. It is compressed, not encrypted: anyone who has the link can read the URL in it.
 
-Analytics never get the link itself. Shared-link pages (`/s/…`, `/0/…`, `/1/…`) don't load Google Analytics, and Vercel Analytics records them with the link replaced by the app it opens, for example `/s/obsidian` (see [`utils/analytics.js`](utils/analytics.js)). They also send only `https://linkopen.app/` as the referrer. The rest of the site uses Google Analytics and Vercel Analytics; Google Analytics sets cookies to count visits. The full policy is at [linkopen.app/privacy](https://linkopen.app/privacy).
+Analytics never get the link itself. Shared-link pages (`/s/…`, `/0/…`, `/1/…`) don't load Google Analytics, and Vercel Analytics records them with the link replaced by the app it opens, for example `/s/obsidian` (see [`utils/analytics.js`](utils/analytics.js)). They also send only `https://linkopen.app/` as the referrer. Converter addresses with a link filled in (`/?url=…`) are treated the same way. When someone copies a link, both analytics count its pattern with every value taken out, such as `obsidian://open?file&vault` (see [`utils/link-pattern.js`](utils/link-pattern.js)). The rest of the site uses Google Analytics and Vercel Analytics; Google Analytics sets cookies to count visits. The full policy is at [linkopen.app/privacy](https://linkopen.app/privacy).
 
 ## Development
 

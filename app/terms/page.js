@@ -53,7 +53,7 @@ const SECTIONS = [
     {
         id: 'changes',
         title: 'Changes and questions',
-        body: <p>These terms may change; the date at the top shows the current version. What the site collects is on the <a href="/privacy">privacy page</a>. Questions go through the <a href="/contact">contact page</a>.</p>,
+        body: <p>These terms may change; the date at the top shows the current version. What the site collects is on the <a href="/privacy">privacy page</a>. Questions go to <a href="mailto:hello@linkopen.app">hello@linkopen.app</a> or through the <a href="/contact">contact page</a>.</p>,
     },
 ]
 
