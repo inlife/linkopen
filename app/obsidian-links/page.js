@@ -3,6 +3,9 @@ import DocSection from 'components/doc-section'
 import Snippet from 'components/tools/snippet'
 import CopyButton from 'components/tools/copy-button'
 import { PluginFragment } from 'components/home-fragments'
+import { Steps } from 'components/integrations'
+import Unit from 'components/hifi/unit'
+import Lcd from 'components/hifi/lcd'
 import { makeLink } from 'utils/make-link'
 
 export const metadata = {
@@ -49,27 +52,34 @@ export default function ObsidianLinksPage() {
                 </p>
             </DocSection>
 
-            <DocSection id="headings" title="Headings and blocks" ground="main" aside={
-                <div className="relative overflow-x-auto">
-                    <table className="data-table">
-                        <thead>
-                            <tr>
-                                <th scope="col">Opens</th>
-                                <th scope="col">Link</th>
+            {/* The examples as a bank of presets: what each opens, the link on its screen, a key to
+                copy it. On phones a row stacks: the name and the key, then the screen. The rows keep
+                their roles, which some browsers drop from a table row laid out as a grid. */}
+            <DocSection id="headings" title="Headings and blocks" aside={
+                <Unit seed={3} className="px-[22px] pt-[26px] pb-[30px] sm:px-[30px]">
+                    <table className="w-full border-collapse text-left">
+                        <thead className="max-sm:sr-only">
+                            <tr className="print">
+                                <th scope="col" className="font-medium pb-1 pr-3">Opens</th>
+                                <th scope="col" className="font-medium pb-1 pl-[11px]">Link</th>
                                 <th scope="col"><span className="sr-only">Copy</span></th>
                             </tr>
                         </thead>
                         <tbody>
                             {EXAMPLES.map(ex => (
-                                <tr key={ex.label}>
-                                    <th scope="row" className="font-semibold">{ex.label}</th>
-                                    <td><code className="break-all">{ex.link}</code></td>
-                                    <td className="align-middle"><CopyButton value={ex.link} /></td>
+                                <tr key={ex.label} role="row" className="max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:items-center max-sm:gap-x-3 max-sm:[&+tr]:mt-4">
+                                    <th scope="row" role="rowheader" className="font-medium align-middle pr-3 sm:whitespace-nowrap max-sm:pl-1">{ex.label}</th>
+                                    <td role="cell" className="w-full py-1 max-sm:col-span-2 max-sm:row-start-2 max-sm:p-0">
+                                        <Lcd className="px-4 py-3"><code className="block text-[14px] leading-snug break-all">{ex.link}</code></Lcd>
+                                    </td>
+                                    <td role="cell" className="align-middle pl-2 max-sm:col-start-2 max-sm:row-start-1 max-sm:p-0">
+                                        <CopyButton value={ex.link} />
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>
                     </table>
-                </div>
+                </Unit>
             }>
                 <p>
                     Add the heading to the end of the <code>file</code> value, after an encoded <code>#</code> (<code>%23</code>). For a block, use <code>%23%5E</code> (an encoded <code>#^</code>) and the block ID.
@@ -83,17 +93,17 @@ export default function ObsidianLinksPage() {
                 <p>
                     Notion, Slack, Gmail, GitHub, Linear and Confluence all drop <code>obsidian://</code> links. The <a href="/tools/url-compatibility-checker">compatibility checker</a> has the details for each. To get around it, wrap the link in an https address:
                 </p>
-                <ol>
-                    <li>Paste the Obsidian link into the <a href="/">LinkOpen converter</a> and copy the result.</li>
-                    <li>Paste that https link wherever you need it.</li>
-                    <li>Clicking it opens a page on linkopen.app, which passes the original link on to Obsidian.</li>
-                </ol>
+                <Steps items={[
+                    <>Paste the Obsidian link into the <a href="/">LinkOpen converter</a> and copy the result.</>,
+                    'Paste that https link wherever you need it.',
+                    'Clicking it opens a page on linkopen.app, which passes the original link on to Obsidian.',
+                ]} />
                 <p>
                     To skip the converter, the <a href="/integrations/obsidian">LinkOpen plugin</a> copies the https link straight from Obsidian, for a note, a heading or a block. Find it under Settings › Community plugins by searching for LinkOpen.
                 </p>
             </DocSection>
 
-            <DocSection id="who" title="Who can open it" ground="main">
+            <DocSection id="who" title="Who can open it">
                 <p>
                     The link only names a vault and a note, so it works for someone who has Obsidian installed, a vault with the same name, and the note at the same path. In practice that means a shared vault, kept in sync through Obsidian Sync, iCloud or git.
                 </p>

@@ -1,6 +1,7 @@
 import ToolShell from 'components/tools/tool-shell'
 import Faq from 'components/tools/faq'
 import BuilderClient from 'components/tools/builder-client'
+import TableSection from 'components/tools/table-section'
 
 export const metadata = {
     title: 'Deep Link Builder',
@@ -62,34 +63,36 @@ export default function DeepLinkBuilderPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppLd) }}
             />
 
-            <section aria-labelledby="formats-title" className="ground-paper py-20 sm:py-32">
-                <div className="frame">
-                    <h2 id="formats-title" className="display text-head">Formats</h2>
-                    <p className="mt-8 max-w-[62ch]" data-rise>
-                        If you’d rather write the link by hand. More apps are in the <a href="/tools/url-scheme-registry" className="link">URL scheme list</a>, and the <a href="/tools/url-compatibility-checker" className="link">compatibility checker</a> shows where each kind of link will end up as plain text.
-                    </p>
-                    <div className="relative mt-10 overflow-x-auto" data-rise>
-                        <table className="data-table">
-                            <thead>
-                                <tr>
-                                    <th scope="col">App</th>
-                                    <th scope="col">Format</th>
-                                    <th scope="col">Notes</th>
+            <TableSection
+                titleId="formats-title"
+                title="Formats"
+                intro={<>
+                    If you’d rather write the link by hand. More apps are in the <a href="/tools/url-scheme-registry" className="link">URL scheme list</a>, and the <a href="/tools/url-compatibility-checker" className="link">compatibility checker</a> shows where each kind of link will end up as plain text.
+                </>}
+            >
+                {/* On phones a row stacks instead of scrolling sideways; the rows keep their roles,
+                    which some browsers drop from a table row laid out as a grid */}
+                <div className="relative mt-10 overflow-x-auto" data-rise>
+                    <table className="data-table">
+                        <thead className="max-sm:sr-only">
+                            <tr>
+                                <th scope="col">App</th>
+                                <th scope="col">Format</th>
+                                <th scope="col">Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {FORMATS.map(row => (
+                                <tr key={row.app} role="row" className="max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)]">
+                                    <th scope="row" role="rowheader" className="font-semibold whitespace-nowrap">{row.app}</th>
+                                    <td role="cell" className="md:min-w-[16rem]"><code className="break-all">{row.format}</code></td>
+                                    <td role="cell" className="md:min-w-[16rem] max-sm:col-span-full max-sm:border-t-0 max-sm:pt-0">{row.notes}</td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                {FORMATS.map(row => (
-                                    <tr key={row.app}>
-                                        <th scope="row" className="font-semibold whitespace-nowrap">{row.app}</th>
-                                        <td className="min-w-[16rem]"><code className="break-all">{row.format}</code></td>
-                                        <td className="min-w-[16rem]">{row.notes}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                            ))}
+                        </tbody>
+                    </table>
                 </div>
-            </section>
+            </TableSection>
 
             <Faq items={FAQ_ITEMS} />
         </ToolShell>

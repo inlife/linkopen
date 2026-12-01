@@ -26,10 +26,10 @@ export const TILES = [
     { file: 'tile-1400x560.png', width: 1400, height: 560, use: 'Marquee tile, Chrome Web Store and Edge Add-ons' },
 ]
 
-// A green border with a transparent window; the screenshot goes in the window.
-// For directories, launch pages and READMEs; the Chrome Web Store wants its
-// screenshots full bleed, without a frame. The window is 16:10, so 16:10
-// screenshots fit exactly.
+// An ivory faceplate round a transparent window, in a dark bezel ring, with the
+// name below it; the screenshot goes in the window. For directories, launch pages
+// and READMEs; the Chrome Web Store wants its screenshots full bleed, without a
+// frame. The window is 16:10, so 16:10 screenshots fit exactly.
 export const FRAME = {
     width: 1280,
     height: 800,
@@ -39,13 +39,6 @@ export const FRAME = {
         { file: 'frame-2560x1600.png', scale: 2 },
     ],
 }
-
-export const COLORS = [
-    { name: 'Bottle green', hex: '#133621', use: 'The ground of most pages, and the icon' },
-    { name: 'Gold', hex: '#f4d96c', use: 'Only on actions: the main button' },
-    { name: 'Night', hex: '#0a0f0c', use: 'Footers, code and text on paper' },
-    { name: 'Paper', hex: '#f2f3ef', use: 'Pages meant for reading' },
-]
 
 // Every file app/brand/[file]/route.js draws
 export const BRAND_FILES = [

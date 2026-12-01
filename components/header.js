@@ -1,5 +1,8 @@
-// Server component: wordmark, four plain links, and a Menu on phones.
-// <details> keeps the phone menu working without JavaScript.
+import Led from 'components/hifi/led'
+
+// Server component: the wordmark, and the index set out like indicator labels,
+// each with its LED, lit for the page you're on. On phones the index takes a
+// row of its own, and Contact (in the footer elsewhere) joins the wordmark's row.
 
 const LINKS = [
     { href: '/tools', label: 'Tools' },
@@ -18,46 +21,27 @@ export function Logo({ className = '' }) {
     )
 }
 
+function Lamp({ href, label, current, className }) {
+    const here = current === href
+    return (
+        <a href={href} className={className} aria-current={here ? 'page' : undefined}>
+            <span className="print">{label}</span>
+            <Led on={here} />
+        </a>
+    )
+}
+
 export default function Header({ current }) {
     return (
-        <header className="frame flex items-center justify-between gap-6 py-5 sm:py-6">
-            <a href="/" className="group flex items-center gap-2 -ml-1 p-1" aria-label="LinkOpen, home">
-                <Logo className="transition-transform duration-300 group-hover:rotate-90" />
-                <span className="display text-[1.75rem] leading-none">LinkOpen</span>
+        <header className="hifi rack masthead">
+            <a href="/" className="wordmark" aria-label="LinkOpen, home">
+                <Logo />
+                LinkOpen
             </a>
-
-            <nav aria-label="Main" className="hidden sm:flex items-center gap-1">
-                {LINKS.map(l => (
-                    <a
-                        key={l.href}
-                        href={l.href}
-                        aria-current={current === l.href ? 'page' : undefined}
-                        className="px-3 py-2 font-semibold underline-offset-[0.3em] decoration-2 hover:underline hover:text-accent aria-[current=page]:underline transition-colors"
-                    >
-                        {l.label}
-                    </a>
-                ))}
+            <Lamp href="/contact" label="Contact" current={current} className="contact" />
+            <nav className="index" aria-label="Main">
+                {LINKS.map(l => <Lamp key={l.href} {...l} current={current} />)}
             </nav>
-
-            <details className="sm:hidden relative group/menu">
-                <summary className="btn btn-secondary btn-sm list-none [&::-webkit-details-marker]:hidden">
-                    <span className="group-open/menu:hidden">Menu</span>
-                    <span className="hidden group-open/menu:inline">Close</span>
-                </summary>
-                <nav aria-label="Main" className="ground-night absolute right-0 top-full mt-2 z-30 w-56 py-2 flex flex-col">
-                    {LINKS.map(l => (
-                        <a
-                            key={l.href}
-                            href={l.href}
-                            aria-current={current === l.href ? 'page' : undefined}
-                            className="px-5 py-3 font-semibold hover:text-accent aria-[current=page]:underline decoration-2 underline-offset-[0.3em]"
-                        >
-                            {l.label}
-                        </a>
-                    ))}
-                    <a href="/contact" className="px-5 py-3 font-semibold hover:text-accent">Contact</a>
-                </nav>
-            </details>
         </header>
     )
 }

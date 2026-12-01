@@ -1,22 +1,22 @@
 import './globals.css'
-import { Big_Shoulders, Public_Sans } from 'next/font/google'
+import { Geist, Geist_Mono } from 'next/font/google'
 import SiteAnalytics from 'components/site-analytics'
 import Reveal from 'components/reveal'
 
 // Self-hosted at build time by next/font: no render-blocking request to Google.
-// globals.css maps these variables to font-display / font-sans.
-const bigShoulders = Big_Shoulders({
+// globals.css makes these variables the site's font-sans and font-mono.
+const geist = Geist({
   subsets: ['latin'],
-  weight: '800',
+  weight: ['400', '500', '600'],
   display: 'swap',
-  variable: '--font-big-shoulders',
+  variable: '--font-geist-face',
 })
 
-const publicSans = Public_Sans({
+const geistMono = Geist_Mono({
   subsets: ['latin'],
-  weight: ['400', '600'],
+  weight: ['400', '500'],
   display: 'swap',
-  variable: '--font-public-sans',
+  variable: '--font-geist-mono-face',
 })
 
 export const metadata = {
@@ -75,12 +75,12 @@ export const metadata = {
 export const viewport = {
   width: 'device-width',
   initialScale: 1.0,
-  themeColor: '#133621',
+  themeColor: '#dcd8d0',
 }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${bigShoulders.variable} ${publicSans.variable}`}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
       <head>
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="HandheldFriendly" content="True" />

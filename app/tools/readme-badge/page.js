@@ -3,6 +3,7 @@ import Faq from 'components/tools/faq'
 import BadgeClient from 'components/tools/badge-client'
 import DocSection from 'components/doc-section'
 import Snippet from 'components/tools/snippet'
+import TableSection from 'components/tools/table-section'
 import { BADGES, badgeAlt, badgeById, badgeImageUrl, buildBadgeLink, badgeMarkdown } from 'utils/readme-badge'
 
 export const metadata = {
@@ -33,7 +34,6 @@ const FAQ_ITEMS = [
 ]
 
 const EXAMPLE_URL = 'vscode://vscode.git/clone?url=https%3A%2F%2Fgithub.com%2Finlife%2Fspx'
-
 
 export default function ReadmeBadgePage() {
     const webAppLd = {
@@ -76,7 +76,6 @@ export default function ReadmeBadgePage() {
             <DocSection
                 id="how"
                 title="How it works"
-                ground="main"
                 aside={<Snippet label="Example: clone this repository in VS Code" value={example} />}
             >
                 <ol>
@@ -93,38 +92,39 @@ export default function ReadmeBadgePage() {
                 </p>
             </DocSection>
 
-            <section aria-labelledby="badges-title" className="ground-paper py-20 sm:py-32">
-                <div className="frame">
-                    <h2 id="badges-title" className="display text-head">Badges</h2>
-                    <p className="mt-8 max-w-[62ch]" data-rise>
-                        Each one is a static SVG, 20px tall, in the flat style shields.io uses, so it lines up with other README badges. Text only, no logos.
-                    </p>
-                    <div className="relative mt-10 overflow-x-auto" data-rise>
-                        <table className="data-table">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Badge</th>
-                                    <th scope="col">Image URL</th>
-                                    <th scope="col">Picked for</th>
+            <TableSection
+                titleId="badges-title"
+                title="Badges"
+                intro="Each one is a static SVG, 20px tall, in the flat style shields.io uses, so it lines up with other README badges. Text only, no logos."
+            >
+                {/* On phones a row stacks instead of scrolling sideways: the badge and what it's
+                    picked for, the URL under them. The rows keep their roles, which some browsers
+                    drop from a table row laid out as a grid. */}
+                <div className="relative mt-10 overflow-x-auto" data-rise>
+                    <table className="data-table">
+                        <thead className="max-sm:sr-only">
+                            <tr>
+                                <th scope="col">Badge</th>
+                                <th scope="col">Image URL</th>
+                                <th scope="col">Picked for</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {BADGES.map(b => (
+                                <tr key={b.id} role="row" className="max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)]">
+                                    <td role="cell" className="align-middle">
+                                        <img src={`/badge/${b.id}.svg`} alt={badgeAlt(b)} height="20" className="block h-5 w-auto max-w-none" />
+                                    </td>
+                                    <td role="cell" className="md:min-w-[16rem] max-sm:col-span-full max-sm:row-start-2 max-sm:border-t-0 max-sm:pt-0"><code className="break-all">{badgeImageUrl(b)}</code></td>
+                                    <td role="cell" className="md:min-w-[10rem] max-sm:col-start-2 max-sm:row-start-1">
+                                        {b.schemes.length > 0 ? b.schemes.map(s => `${s}:`).join(', ') : 'any other scheme'}
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                {BADGES.map(b => (
-                                    <tr key={b.id}>
-                                        <td className="align-middle">
-                                            <img src={`/badge/${b.id}.svg`} alt={badgeAlt(b)} height="20" className="block h-5 w-auto max-w-none" />
-                                        </td>
-                                        <td className="min-w-[16rem]"><code className="break-all">{badgeImageUrl(b)}</code></td>
-                                        <td className="min-w-[10rem]">
-                                            {b.schemes.length > 0 ? b.schemes.map(s => `${s}:`).join(', ') : 'any other scheme'}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                            ))}
+                        </tbody>
+                    </table>
                 </div>
-            </section>
+            </TableSection>
 
             <Faq items={FAQ_ITEMS} />
         </ToolShell>

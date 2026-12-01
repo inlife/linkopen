@@ -2,6 +2,7 @@ import ToolShell from 'components/tools/tool-shell'
 import Faq from 'components/tools/faq'
 import CheckerClient from 'components/tools/checker-client'
 import DocSection from 'components/doc-section'
+import TableSection from 'components/tools/table-section'
 import { PLATFORMS, check } from 'utils/data/platform-rules'
 
 export const metadata = {
@@ -44,10 +45,10 @@ const MATRIX_SCHEMES = [
 
 // Drawn marks, so the matrix reads the same in every font, with a word for screen readers
 const MARKS = {
-    works: { label: 'stays clickable', cls: 'text-ground', path: 'm5 12.5 4.5 4.5L19 7.5' },
-    partial: { label: 'depends', cls: 'text-paper-soft', path: 'M5 12h14' },
-    broken: { label: 'plain text', cls: 'text-night', path: 'M6 6l12 12M18 6 6 18' },
-    unknown: { label: 'unknown', cls: 'text-paper-soft', path: 'M12 17h.01M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6' },
+    works: { label: 'stays clickable', cls: 'text-graphite', path: 'm5 12.5 4.5 4.5L19 7.5' },
+    partial: { label: 'depends', cls: 'text-label', path: 'M5 12h14' },
+    broken: { label: 'plain text', cls: 'text-[#b42318]', path: 'M6 6l12 12M18 6 6 18' },
+    unknown: { label: 'unknown', cls: 'text-label', path: 'M12 17h.01M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6' },
 }
 
 function Mark({ status, labelled = true }) {
@@ -101,7 +102,7 @@ export default function UrlCompatibilityCheckerPage() {
                 </p>
             </DocSection>
 
-            <DocSection id="fixes" title="Ways around it" ground="main">
+            <DocSection id="fixes" title="Ways around it">
                 <ol>
                     <li>
                         <span className="ui">Check whether the app has an https version.</span> Several do: <code>zoom.us/j/…</code> for Zoom, <code>teams.microsoft.com/l/…</code> for Teams, <code>wa.me/…</code> for WhatsApp, and Slack’s “Copy link”. Use those when you can.
@@ -115,49 +116,49 @@ export default function UrlCompatibilityCheckerPage() {
                 </ol>
             </DocSection>
 
-            <section aria-labelledby="matrix-title" className="ground-paper py-20 sm:py-32">
-                <div className="frame">
-                    <h2 id="matrix-title" className="display text-head">Which apps keep which links</h2>
-                    <p className="mt-8 max-w-[62ch]" data-rise>
-                        <span className="inline-flex align-middle"><Mark status="works" labelled={false} /></span> stays clickable, <span className="inline-flex align-middle"><Mark status="partial" labelled={false} /></span> depends on how it’s written, <span className="inline-flex align-middle"><Mark status="broken" labelled={false} /></span> ends up as plain text. Apps change their link handling from time to time, so treat this as a starting point. If something here is wrong, <a href="/contact" className="link">let us know</a>.
-                    </p>
-                    <div className="relative mt-10 overflow-x-auto" data-rise>
-                        {/* On a phone the platform names stand on end so all eight columns fit */}
-                        <table className="data-table [&_td]:px-1 md:[&_td]:px-4">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Scheme</th>
-                                    {PLATFORMS.map(p => (
-                                        <th key={p.id} scope="col" className="text-center px-1 md:px-4">
-                                            <span className="inline-block [writing-mode:vertical-rl] rotate-180 md:[writing-mode:horizontal-tb] md:rotate-0 whitespace-nowrap">{p.name}</span>
-                                        </th>
+            <TableSection
+                titleId="matrix-title"
+                title="Which apps keep which links"
+                intro={<>
+                    <span className="inline-flex align-middle"><Mark status="works" labelled={false} /></span> stays clickable, <span className="inline-flex align-middle"><Mark status="partial" labelled={false} /></span> depends on how it’s written, <span className="inline-flex align-middle"><Mark status="broken" labelled={false} /></span> ends up as plain text. Apps change their link handling from time to time, so treat this as a starting point. If something here is wrong, <a href="/contact" className="link">let us know</a>.
+                </>}
+            >
+                <div className="relative mt-10 overflow-x-auto" data-rise>
+                    {/* Below desktop width the platform names stand on end so all eight columns fit */}
+                    <table className="data-table [&_td]:px-1 lg:[&_td]:px-4">
+                        <thead>
+                            <tr>
+                                <th scope="col">Scheme</th>
+                                {PLATFORMS.map(p => (
+                                    <th key={p.id} scope="col" className="text-center px-1 lg:px-4">
+                                        <span className="inline-block [writing-mode:vertical-rl] rotate-180 lg:[writing-mode:horizontal-tb] lg:rotate-0 whitespace-nowrap">{p.name}</span>
+                                    </th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {matrix.map(row => (
+                                <tr key={row.scheme}>
+                                    <th scope="row" className="whitespace-nowrap px-2 lg:px-4"><code>{row.display}</code></th>
+                                    {row.cells.map(c => (
+                                        <td key={c.platform.id} className="text-center align-middle">
+                                            <Mark status={c.status} />
+                                        </td>
                                     ))}
                                 </tr>
-                            </thead>
-                            <tbody>
-                                {matrix.map(row => (
-                                    <tr key={row.scheme}>
-                                        <th scope="row" className="whitespace-nowrap px-2 md:px-4"><code>{row.display}</code></th>
-                                        {row.cells.map(c => (
-                                            <td key={c.platform.id} className="text-center align-middle">
-                                                <Mark status={c.status} />
-                                            </td>
-                                        ))}
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                    <dl className="mt-14 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
-                        {PLATFORMS.map(p => (
-                            <div key={p.id} data-rise>
-                                <dt className="font-semibold">{p.name}</dt>
-                                <dd className="mt-1 max-w-[52ch] text-paper-soft">{p.notes}</dd>
-                            </div>
-                        ))}
-                    </dl>
+                            ))}
+                        </tbody>
+                    </table>
                 </div>
-            </section>
+                <dl className="mt-14 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
+                    {PLATFORMS.map(p => (
+                        <div key={p.id} data-rise>
+                            <dt className="font-medium">{p.name}</dt>
+                            <dd className="mt-1 max-w-[52ch] text-graphite-2">{p.notes}</dd>
+                        </div>
+                    ))}
+                </dl>
+            </TableSection>
 
             <Faq items={FAQ_ITEMS} />
         </ToolShell>

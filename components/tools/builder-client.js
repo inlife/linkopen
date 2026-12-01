@@ -2,8 +2,14 @@
 
 import { useState, useMemo } from 'react'
 import { makeLink } from 'utils/make-link'
-import CopyButton from 'components/tools/copy-button'
 import { trackLinkMade } from 'components/site-analytics'
+import Lcd from 'components/hifi/lcd'
+import TransportKeys from 'components/hifi/transport-keys'
+import Readout from 'components/tools/readout'
+
+// The deep link builder as a unit: the app on latching keys, its fields on one
+// screen, the deep link and its https version on screens beside them. The https
+// link is the main output, on the orange key.
 
 const APPS = [
     {
@@ -82,6 +88,9 @@ const APPS = [
     },
 ]
 
+
+const APP_KEYS = APPS.map(a => ({ value: a.id, label: a.name, legend: a.scheme }))
+
 export default function BuilderClient() {
     const [activeId, setActiveId] = useState(APPS[0].id)
     const [values, setValues] = useState({})
@@ -115,29 +124,16 @@ export default function BuilderClient() {
     }
 
     return (
-        <div data-ui className="bg-deep p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8">
-            <div className="lg:col-span-6 min-w-0">
-                <div className="field-label" id="builder-app-label">App</div>
-                <div className="flex flex-wrap gap-2" role="group" aria-labelledby="builder-app-label">
-                    {APPS.map(a => (
-                        <button
-                            key={a.id}
-                            type="button"
-                            onClick={() => handleApp(a.id)}
-                            aria-pressed={activeId === a.id}
-                            className="choice py-2.5 px-4 font-semibold"
-                        >
-                            {a.name}
-                        </button>
-                    ))}
-                </div>
+        <div className="grid gap-8">
+            <TransportKeys label="App" keys={APP_KEYS} value={activeId} onPress={handleApp} />
 
-                <div className="mt-8 grid gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-6 items-start">
+                <Lcd className="grid gap-5">
                     {active.fields.map(f => (
                         <div key={f.id}>
-                            <label htmlFor={`builder-${active.id}-${f.id}`} className="field-label">
+                            <label htmlFor={`builder-${active.id}-${f.id}`} className="lab mt-0">
                                 {f.label}
-                                {!f.required && <span className="font-normal text-soft"> (optional)</span>}
+                                {!f.required && <span className="text-lcd-dim"> (optional)</span>}
                             </label>
                             <input
                                 id={`builder-${active.id}-${f.id}`}
@@ -150,37 +146,31 @@ export default function BuilderClient() {
                                 onChange={e => handleField(f.id, e.target.value)}
                                 placeholder={f.placeholder}
                                 aria-describedby={f.hint ? `builder-${active.id}-${f.id}-hint` : undefined}
-                                className="field"
+                                className="inp block w-full font-mono text-[16px] text-lcd-ink"
                             />
                             {f.hint && (
-                                <p id={`builder-${active.id}-${f.id}-hint`} className="field-hint">{f.hint}</p>
+                                <p id={`builder-${active.id}-${f.id}-hint`} className="mt-1.5 text-[13.5px] leading-[1.45] text-lcd-soft">{f.hint}</p>
                             )}
                         </div>
                     ))}
-                </div>
-            </div>
+                </Lcd>
 
-            <div className="lg:col-span-6 min-w-0 grid gap-8 content-start">
-                <div>
-                    <div className="flex items-end justify-between gap-4 mb-3">
-                        <span className="field-label mb-0" id="builder-raw-label">
-                            {active.id === 'other' ? 'Deep link' : `${active.name} deep link`}
-                        </span>
-                        <CopyButton value={rawUrl} disabled={!rawUrl} describedBy="builder-raw-label" />
-                    </div>
-                    <code className="output min-h-16" data-empty={!rawUrl}>
-                        {rawUrl || 'Fill in the fields on the left.'}
-                    </code>
-                </div>
-                <div>
-                    <div className="flex items-end justify-between gap-4 mb-3">
-                        <span className="field-label mb-0" id="builder-https-label">Same link as https</span>
-                        <CopyButton value={shortlinkUrl} disabled={!shortlinkUrl} describedBy="builder-https-label" onCopy={() => trackLinkMade(rawUrl, shortlinkUrl)} />
-                    </div>
-                    <code className="output min-h-16" data-empty={!shortlinkUrl}>
-                        {shortlinkUrl || 'Appears once the deep link is ready.'}
-                    </code>
-                    <p className="field-hint">For Notion, email, GitHub and anywhere else that drops app links.</p>
+                <div className="grid gap-5">
+                    <Readout
+                        id="builder-raw"
+                        label={active.id === 'other' ? 'Deep link' : `${active.name} deep link`}
+                        value={rawUrl}
+                        empty="Fill in the fields on the left."
+                    />
+                    <Readout
+                        id="builder-https"
+                        label="Same link as https"
+                        value={shortlinkUrl}
+                        empty="Appears once the deep link is ready."
+                        hint="For Notion, email, GitHub and anywhere else that drops app links."
+                        main
+                        onCopy={() => trackLinkMade(rawUrl, shortlinkUrl)}
+                    />
                 </div>
             </div>
         </div>
