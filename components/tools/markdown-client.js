@@ -3,7 +3,13 @@
 import { useState, useMemo } from 'react'
 import { makeLink } from 'utils/make-link'
 import { extractScheme } from 'utils/data/platform-rules'
-import CopyButton from 'components/tools/copy-button'
+import Lcd from 'components/hifi/lcd'
+import SlideSwitch from 'components/hifi/slide-switch'
+import Readout from 'components/tools/readout'
+
+// The Markdown link generator as a unit: the link and its text on one screen, a
+// slide switch for the https version of an app link, then each format on its own
+// screen with a copy key. Markdown, the one most people want, gets the orange key.
 
 function buildShortlink(url) {
     try {
@@ -73,11 +79,13 @@ export default function MarkdownClient() {
         ]
     }, [finalUrl, finalLabel])
 
+    const [main, ...others] = formats
+
     return (
-        <div data-ui className="bg-deep p-5 sm:p-8">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-6">
+        <div className="grid gap-7">
+            <Lcd className="grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-4">
                 <div className="md:col-span-7">
-                    <label htmlFor="md-url" className="field-label">Link</label>
+                    <label htmlFor="md-url" className="lab mt-0">Link</label>
                     <input
                         id="md-url"
                         type="text"
@@ -89,54 +97,54 @@ export default function MarkdownClient() {
                         value={url}
                         onChange={e => setUrl(e.target.value)}
                         placeholder="https://example.com or slack://channel?team=…"
-                        className="field"
+                        className="inp block w-full font-mono text-[16px] text-lcd-ink"
                     />
                 </div>
                 <div className="md:col-span-5">
-                    <label htmlFor="md-label" className="field-label">Text people see</label>
+                    <label htmlFor="md-label" className="lab mt-0">Text people see</label>
                     <input
                         id="md-label"
                         type="text"
                         value={label}
                         onChange={e => setLabel(e.target.value)}
                         placeholder="Project notes"
-                        className="field"
+                        className="inp block w-full text-[16px] text-lcd-ink"
                     />
                 </div>
-            </div>
+            </Lcd>
 
             {isCustomScheme && (
-                <label className="check mt-6">
-                    <input
-                        type="checkbox"
+                <div className="flex items-start gap-4 px-1.5">
+                    <SlideSwitch
                         checked={useShortlink}
-                        onChange={() => setUseShortlink(!useShortlink)}
+                        onChange={setUseShortlink}
+                        label={`Use an https version of this ${detectedScheme}: link`}
+                        aria-describedby="md-shortlink-note"
+                        className="mt-0.5"
                     />
-                    <span>
-                        <span className="block font-semibold">Use an https version of this <code className="bg-ground px-1">{detectedScheme}:</code> link</span>
-                        <span className="block text-small mt-0.5 text-soft max-w-[60ch]">Notion, Gmail, GitHub and most wikis drop {detectedScheme}: links. The https version stays clickable and opens the same app.</span>
-                    </span>
-                </label>
+                    <div>
+                        <p className="font-medium">Use an https version of this <code>{detectedScheme}:</code> link</p>
+                        <p id="md-shortlink-note" className="mt-0.5 max-w-[60ch] text-[14px] leading-[1.45] text-graphite-2">Notion, Gmail, GitHub and most wikis drop {detectedScheme}: links. The https version stays clickable and opens the same app.</p>
+                    </div>
+                </div>
             )}
 
-            <div className="mt-8">
-                {formats.length === 0 ? (
-                    <p className="output" data-empty="true">Type a link above to see it in each format.</p>
-                ) : (
-                    <ul className="grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-8">
-                        {formats.map(f => (
-                            <li key={f.id} className={f.id === 'plain' ? 'lg:col-span-2' : ''}>
-                                <div className="flex items-end justify-between gap-4 mb-3">
-                                    <span className="field-label mb-0" id={`md-out-${f.id}`}>{f.name}</span>
-                                    <CopyButton value={f.value} describedBy={`md-out-${f.id}`} />
-                                </div>
-                                <code className="output">{f.value}</code>
-                                <p className="field-hint">{f.hint}</p>
+            {!main ? (
+                <Lcd>
+                    <p className="text-[14px] text-lcd-dim">Type a link above to see it in each format.</p>
+                </Lcd>
+            ) : (
+                <div className="grid gap-6">
+                    <Readout id={`md-out-${main.id}`} label={main.name} value={main.value} hint={main.hint} main />
+                    <ul className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-6">
+                        {others.map(f => (
+                            <li key={f.id}>
+                                <Readout id={`md-out-${f.id}`} label={f.name} value={f.value} hint={f.hint} />
                             </li>
                         ))}
                     </ul>
-                )}
-            </div>
+                </div>
+            )}
         </div>
     )
 }

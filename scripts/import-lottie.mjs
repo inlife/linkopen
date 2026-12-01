@@ -1,6 +1,8 @@
 // Copies loops made in lottie-studio into public/lottie/, in the site's colours,
 // with a poster SVG beside each one. The poster is what shows before the player
-// loads, without JavaScript, and with reduced motion (components/lottie-loop.js).
+// loads, without JavaScript, and with reduced motion. No page plays the loops since
+// the hi-fi redesign (its player, components/lottie-loop.js, is in git history);
+// the files are kept for later.
 //
 //   node scripts/import-lottie.mjs <studio>/out/lo-door/lo-door.json [more.json …]
 //

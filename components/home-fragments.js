@@ -1,102 +1,96 @@
 // Server components: small, real pieces of LinkOpen's interface and of the places
-// its links end up, used as the pictures on the home page. Every value in them is
-// one the product really produces.
+// its links end up. Each tool's piece is drawn on its own LCD screen; the shared
+// doc is a page on a monitor's screen, the README a GitHub page. Every value in
+// them is one the product really produces.
+// utils/data/integrations.test.js reads the names exported here.
 
+import Lcd from 'components/hifi/lcd'
 import { PLATFORMS, check } from 'utils/data/platform-rules'
 import { URL_SCHEMES } from 'utils/data/url-schemes'
 
 const NOTE_LINK = 'obsidian://open?vault=Work&file=Meeting%20notes'
 const NOTE_LINKOPEN = 'https://linkopen.app/s/1kAHHUPYE4NaPAHCyBTBAXAlgOwOYFIBMAGdMZBAZyA'
 
-// A page in a shared doc, before and after: the same note pasted as an app link and as a LinkOpen link.
-export function PastedDoc() {
+// A page in a shared doc, before and after: the same note pasted as an app link and
+// as a LinkOpen link. Inside a monitor's A/B switch (components/home/monitor.js) it
+// shows one case at a time; anywhere else, both.
+export function PastedDoc(props) {
     return (
-        <div data-ui className="shutter bg-white text-night overflow-hidden">
-            <div className="p-6 sm:p-8">
-                <div className="text-small text-paper-soft">Team space / Weekly sync</div>
-                <div className="mt-3 text-lead font-semibold">Weekly sync, 14 November</div>
-
-                <div className="mt-7">
-                    <div className="text-small font-semibold text-paper-soft">Pasted as it is</div>
-                    <p className="mt-2 bg-paper px-4 py-3 break-all">
-                        Notes: <span className="text-[#5b5f70]">{NOTE_LINK}</span>
-                    </p>
-                    <p className="mt-2 text-small text-danger-ink font-semibold">Plain text. Clicking it does nothing.</p>
-                </div>
-
-                <div className="mt-7">
-                    <div className="text-small font-semibold text-paper-soft">Through LinkOpen</div>
-                    <p className="mt-2 bg-paper px-4 py-3 relative">
-                        Notes:{' '}
-                        <span className="text-ground underline decoration-2 underline-offset-[0.2em]">Meeting notes</span>
-                    </p>
-                    <p className="mt-2 text-small break-all text-paper-soft">
-                        <span className="font-semibold text-night">Opens the note in Obsidian.</span> {NOTE_LINKOPEN}
-                    </p>
-                </div>
+        <figure className="paper" aria-label="The same note pasted into a shared doc, before and after" {...props}>
+            <div className="crumb">Team space / Weekly sync</div>
+            <div className="title">Weekly sync, 14 November</div>
+            <div className="case a">
+                <b>Pasted as it is</b>
+                <p className="line">Notes: <span className="dead">{NOTE_LINK}</span></p>
+                <p className="note bad">Plain text. Clicking it does nothing.</p>
             </div>
-        </div>
+            <div className="case b">
+                <b>Through LinkOpen</b>
+                <p className="line">Notes: <span className="alive">Meeting notes</span></p>
+                <p className="note"><strong>Opens the note in Obsidian.</strong> {NOTE_LINKOPEN}</p>
+            </div>
+        </figure>
     )
 }
 
-// A README with an "Open in VS Code" badge, as GitHub shows it.
-export function ReadmeBadge() {
+// A README with "Open in VS Code" and "Open in Cursor" badges, as GitHub shows it.
+export function ReadmeBadge(props) {
     return (
-        <div data-ui className="bg-white text-night">
-            <div className="px-5 py-3 bg-paper-2 text-small font-semibold">README.md</div>
-            <div className="p-5 sm:p-6">
-                <div className="text-lead font-semibold">linkopen</div>
-                <p className="mt-2 text-small text-paper-soft">Clone it into your editor in one click:</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                    <img src="/badge/vscode.svg" alt="Open in VS Code" width="154" height="28" className="h-7 w-auto" />
-                    <img src="/badge/cursor.svg" alt="Open in Cursor" height="28" className="h-7 w-auto" />
+        <figure className="readme" aria-label="A README on GitHub with Open in VS Code and Open in Cursor badges" {...props}>
+            <div className="bar">README.md</div>
+            <div className="body">
+                <div className="name">linkopen</div>
+                <p>Clone it into your editor in one click:</p>
+                <div className="badges">
+                    <img src="/badge/vscode.svg" alt="Open in VS Code" width="110" height="20" />
+                    <img src="/badge/cursor.svg" alt="Open in Cursor" width="100" height="20" />
                 </div>
-                <p className="mt-5 text-small text-paper-soft">Each badge is an https LinkOpen link, so GitHub keeps it clickable.</p>
+                <p>Each badge is an https LinkOpen link, so GitHub keeps it clickable.</p>
             </div>
-        </div>
+        </figure>
     )
 }
 
 const STATUS_WORD = {
-    works: { word: 'Clickable', cls: 'bg-accent text-night' },
-    partial: { word: 'Depends', cls: 'bg-paper-2 text-night' },
-    broken: { word: 'Plain text', cls: 'bg-night text-ink' },
-    unknown: { word: 'Unknown', cls: 'bg-paper-2 text-night' },
+    works: 'Clickable',
+    partial: 'Depends',
+    broken: 'Plain text',
+    unknown: 'Unknown',
 }
 
 // The compatibility checker's answer for slack://
 export function CheckerFragment() {
     const rows = PLATFORMS.filter(p => p.id !== 'markdown').slice(0, 6).map(p => check('slack', p))
     return (
-        <div data-ui className="bg-white text-night p-5">
-            <div className="text-small text-paper-soft">Where does <code className="text-night">slack://</code> stay clickable?</div>
-            <ul className="mt-3 grid gap-1.5">
+        <Lcd>
+            <div className="ask">Where does <code>slack://</code> stay clickable?</div>
+            <ul className="rows">
                 {rows.map(r => (
-                    <li key={r.platform.id} className="flex items-center justify-between gap-4 bg-paper px-3 py-2">
-                        <span className="font-semibold">{r.platform.name}</span>
-                        <span className={`text-small font-semibold px-2 py-0.5 ${STATUS_WORD[r.status].cls}`}>{STATUS_WORD[r.status].word}</span>
+                    <li key={r.platform.id}>
+                        <span>{r.platform.name}</span>
+                        <span className={r.status === 'works' || r.status === 'partial' ? 'chip lit' : 'chip'}>{STATUS_WORD[r.status]}</span>
                     </li>
                 ))}
             </ul>
-        </div>
+        </Lcd>
     )
 }
 
 // The deep link builder, filled in for an Obsidian note
 export function BuilderFragment() {
     return (
-        <div data-ui className="bg-white text-night p-5">
-            <div className="flex gap-1 text-small font-semibold">
-                <span className="px-3 py-1.5 bg-paper">Slack</span>
-                <span className="px-3 py-1.5 bg-ground text-ink">Obsidian</span>
-                <span className="px-3 py-1.5 bg-paper">Zoom</span>
+        <Lcd>
+            <div className="tabs">
+                <span>Slack</span>
+                <span className="on">Obsidian</span>
+                <span>Zoom</span>
             </div>
-            <div className="mt-4 text-small font-semibold">Vault name</div>
-            <div className="mt-1 px-3 py-2 shadow-[inset_0_0_0_2px_#7d847c]">Work</div>
-            <div className="mt-3 text-small font-semibold">Note path</div>
-            <div className="mt-1 px-3 py-2 shadow-[inset_0_0_0_2px_#7d847c]">Meeting notes</div>
-            <code className="mt-4 block bg-night text-ink px-3 py-2 text-small break-all">{NOTE_LINK}</code>
-        </div>
+            <span className="lab">Vault name</span>
+            <div className="inp">Work</div>
+            <span className="lab">Note path</span>
+            <div className="inp">Meeting notes</div>
+            <code className="res">{NOTE_LINK}</code>
+        </Lcd>
     )
 }
 
@@ -108,17 +102,14 @@ export function MarkdownFragment() {
         ['Slack', '<https://linkopen.app/s/1kAH…|Meeting notes>'],
     ]
     return (
-        <div data-ui className="bg-night text-ink p-5 grid gap-4">
+        <Lcd className="md">
             {rows.map(([name, value]) => (
                 <div key={name}>
-                    <div className="flex items-center justify-between text-small">
-                        <span className="font-semibold">{name}</span>
-                        <span className="bg-accent text-night font-semibold px-2.5 py-1">Copy</span>
-                    </div>
-                    <code className="mt-1.5 block text-small text-soft break-all">{value}</code>
+                    <span>{name} <i>Copy</i></span>
+                    <code>{value}</code>
                 </div>
             ))}
-        </div>
+        </Lcd>
     )
 }
 
@@ -126,68 +117,65 @@ export function MarkdownFragment() {
 export function RegistryFragment() {
     const rows = URL_SCHEMES.filter(s => ['Slack', 'Obsidian', 'Zoom', 'Things'].includes(s.app))
     return (
-        <div data-ui className="bg-white text-night p-5">
-            <div className="px-3 py-2 shadow-[inset_0_0_0_2px_#7d847c] text-paper-soft">slack, obsidian, zoom, things</div>
-            <ul className="mt-3 grid gap-1.5">
+        <Lcd>
+            <div className="inp">slack, obsidian, zoom, things</div>
+            <ul className="rows reg">
                 {rows.map(s => (
-                    <li key={s.app} className="bg-paper px-3 py-2">
-                        <div className="flex items-baseline justify-between gap-4">
-                            <span className="font-semibold">{s.app}</span>
-                            <code className="text-small text-ground">{s.scheme}</code>
-                        </div>
-                        <code className="block mt-0.5 text-small text-paper-soft break-all">{s.example}</code>
+                    <li key={s.app}>
+                        <span><b>{s.app}</b><code>{s.scheme}</code></span>
+                        <code>{s.example}</code>
                     </li>
                 ))}
             </ul>
-        </div>
+        </Lcd>
     )
 }
 
 // Badges in the README badge maker's preview, light and dark
 export function BadgeFragment() {
     return (
-        <div data-ui className="grid grid-cols-1">
-            <div className="bg-white px-5 py-6 flex flex-wrap gap-2">
-                <img src="/badge/obsidian.svg" alt="Open in Obsidian" height="28" className="h-7 w-auto" />
-                <img src="/badge/slack.svg" alt="Open in Slack" height="28" className="h-7 w-auto" />
-                <img src="/badge/zoom.svg" alt="Open in Zoom" height="28" className="h-7 w-auto" />
+        <Lcd>
+            <div className="badgebox">
+                <div className="light">
+                    <img src="/badge/obsidian.svg" alt="Open in Obsidian" width="112" height="20" />
+                    <img src="/badge/slack.svg" alt="Open in Slack" width="93" height="20" />
+                    <img src="/badge/zoom.svg" alt="Open in Zoom" width="95" height="20" />
+                </div>
+                <div className="dark">
+                    <img src="/badge/vscode.svg" alt="Open in VS Code" width="110" height="20" />
+                    <img src="/badge/figma.svg" alt="Open in Figma" width="97" height="20" />
+                    <img src="/badge/notion.svg" alt="Open in Notion" width="100" height="20" />
+                </div>
+                <p>Same badge on GitHub’s light and dark themes.</p>
             </div>
-            <div className="bg-[#0d1117] px-5 py-6 flex flex-wrap gap-2">
-                <img src="/badge/vscode.svg" alt="Open in VS Code" height="28" className="h-7 w-auto" />
-                <img src="/badge/figma.svg" alt="Open in Figma" height="28" className="h-7 w-auto" />
-                <img src="/badge/notion.svg" alt="Open in Notion" height="28" className="h-7 w-auto" />
-            </div>
-            <div className="bg-white px-5 py-4 text-small text-paper-soft">Same badge on GitHub’s light and dark themes.</div>
-        </div>
+        </Lcd>
     )
 }
 
 // Obsidian's command palette with the plugin's commands
 export function PluginFragment() {
     return (
-        <div data-ui className="bg-[#1e1e1e] text-[#dcddde] p-3">
-            <div className="bg-[#2b2b2b] px-3 py-2.5 text-[#dcddde]">linkopen<span className="caret inline-block w-[2px] h-[1em] align-middle bg-[#dcddde] ml-0.5" aria-hidden="true" /></div>
-            <ul className="mt-2 grid text-small">
-                <li className="px-3 py-2.5 bg-[#3a3a3a]"><span className="font-semibold">LinkOpen:</span> Copy link to current note</li>
-                <li className="px-3 py-2.5"><span className="font-semibold">LinkOpen:</span> Copy link to current heading or block</li>
-                <li className="px-3 py-2.5"><span className="font-semibold">LinkOpen:</span> Copy Markdown link to current note</li>
-            </ul>
-        </div>
+        <Lcd>
+            <div className="palette">
+                <div className="q">linkopen<i aria-hidden="true" /></div>
+                <ul>
+                    <li className="on"><b>LinkOpen:</b> Copy link to current note</li>
+                    <li><b>LinkOpen:</b> Copy link to current heading or block</li>
+                    <li><b>LinkOpen:</b> Copy Markdown link to current note</li>
+                </ul>
+            </div>
+        </Lcd>
     )
 }
 
 // The link API from a terminal, with the answers it really gives
 export function ApiFragment() {
     return (
-        <div data-ui className="bg-night text-ink p-5">
-            <code className="block text-small break-all">
-                <span className="text-soft">$</span> curl -G https://linkopen.app/api/link --data-urlencode &quot;url={NOTE_LINK}&quot;
-            </code>
-            <code className="mt-3 block text-small text-accent break-all">{NOTE_LINKOPEN}</code>
-            <code className="mt-5 block text-small break-all">
-                <span className="text-soft">$</span> … -d mode=manual -d format=json
-            </code>
-            <code className="mt-3 block text-small text-soft break-all">{`{"link":"https://linkopen.app/s/0kAHHUPYE4NaPAHCyBTBAXAlgOwOYFIBMAGdMZBAZyA","mode":"manual",…}`}</code>
-        </div>
+        <Lcd className="term">
+            <code><span className="p">$</span> curl -G https://linkopen.app/api/link --data-urlencode &quot;url={NOTE_LINK}&quot;</code>
+            <code className="ok">{NOTE_LINKOPEN}</code>
+            <code className="gap"><span className="p">$</span> … -d mode=manual -d format=json</code>
+            <code className="dim">{`{"link":"https://linkopen.app/s/0kAHHUPYE4NaPAHCyBTBAXAlgOwOYFIBMAGdMZBAZyA","mode":"manual",…}`}</code>
+        </Lcd>
     )
 }

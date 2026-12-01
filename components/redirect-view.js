@@ -1,13 +1,19 @@
 import Footer from 'components/footer'
 import AutoOpen from 'components/auto-open'
-import LottieLoop from 'components/lottie-loop'
 import { Logo } from 'components/header'
+import Unit from 'components/hifi/unit'
+import Led from 'components/hifi/led'
+import Lcd from 'components/hifi/lcd'
+import DotMatrix from 'components/hifi/dot-matrix'
+import CopyKey from 'components/hifi/copy-key'
+import PushButton from 'components/hifi/push-button'
 import { isWebUrl, schemeOf } from 'utils/link-policy'
 import { appName } from 'utils/app-name'
 
 // The page someone sees after clicking a shared link. Rendered on the server so
-// it has real content (and a link home) before any JavaScript runs. Its one job
-// is the big button: everything else explains what that button will do.
+// it has real content (and a link home) before any JavaScript runs. One unit on
+// the wall: a dot-matrix display says what's happening, the link is on an LCD,
+// and the orange key opens it; everything else explains what that key will do.
 
 function hostOf(url) {
     try {
@@ -17,11 +23,23 @@ function hostOf(url) {
     }
 }
 
-const OpenIcon = () => (
-    <svg className="nudge" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-        <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-)
+// The display's words, in lines of up to 17 characters: one line for most
+// apps, two for long names. Its width stays the same (a character is 6
+// columns, plus 3), so every page draws its dots at the same size.
+const DISPLAY_WIDTH = 17
+const DISPLAY_COLS = DISPLAY_WIDTH * 6 + 3
+
+function displayLines(text) {
+    const lines = []
+    for (const word of text.toUpperCase().split(' ')) {
+        const last = lines.length - 1
+        if (last >= 0 && lines[last].length + 1 + word.length <= DISPLAY_WIDTH) lines[last] += ' ' + word
+        else lines.push(word)
+    }
+    return lines
+}
+
+const RED = '#ff5a3c'
 
 export default function RedirectView({ url, type, invalid = false }) {
     const web = !invalid && isWebUrl(url)
@@ -30,94 +48,114 @@ export default function RedirectView({ url, type, invalid = false }) {
     const app = web ? null : appName(scheme)
     const host = web ? hostOf(url) : ''
 
-    let title, lead, action
+    let title, lead, action, display
     if (invalid) {
         title = 'This link can’t be opened'
         lead = 'It’s incomplete or was changed after it was made. Ask the person who sent it for a fresh copy.'
+        display = 'Cannot open'
     } else if (web) {
         title = 'This link goes to a website'
         lead = 'Check the address before you continue. LinkOpen doesn’t check where links go.'
         action = 'Continue to site'
+        display = 'Open website?'
     } else if (auto) {
         title = 'Opening link…'
         lead = app
             ? `Handing it to ${app}. If your browser asks whether to open ${app}, choose Open.`
             : 'If your browser asks whether to open the app, choose Open.'
         action = app ? `Open in ${app}` : 'Open link'
+        display = app ? `Opening ${app}` : 'Opening link'
     } else {
         title = app ? `This link opens ${app}` : 'This link opens an app'
         lead = 'Press the button and your browser hands the link to the app.'
         action = app ? `Open in ${app}` : 'Open link'
+        display = app ? `Open in ${app}?` : 'Open link?'
     }
 
-    return (
-        // data-link-scheme lets analytics record which app a link opens, never the link itself
-        <main className="ground-main min-h-[100dvh] flex flex-col" data-link-scheme={invalid ? 'invalid' : scheme || 'unknown'}>
-            {auto && <AutoOpen url={url} />}
+    const lines = displayLines(display)
+    // The key prints the action's first word large and the rest under it: OPEN / in Slack
+    const [verb, ...rest] = action ? action.split(' ') : []
 
-            <header className="frame py-5 sm:py-6">
-                <a href="/" className="inline-flex items-center gap-2 -ml-1 p-1" aria-label="LinkOpen, home">
+    return (
+        <div className="hifi min-h-[100dvh] flex flex-col">
+            <header className="rack masthead">
+                <a href="/" className="wordmark" aria-label="LinkOpen, home">
                     <Logo />
-                    <span className="display text-[1.75rem] leading-none">LinkOpen</span>
+                    LinkOpen
                 </a>
             </header>
 
-            <div className="frame flex-1 flex flex-col justify-center py-12 sm:py-20">
-                {/* A door opens for the link: small above the title on phones, beside it on wide screens */}
-                <div className="flex flex-col lg:grid lg:grid-cols-12 lg:gap-x-10 lg:items-center">
-                    <div className="lg:col-span-8 max-w-[56rem]">
-                        <h1 className="display text-head enter">{title}</h1>
-                        <p className="text-lead mt-6 max-w-[40ch] enter" style={{ '--i': 1 }}>{lead}</p>
+            {/* data-link-scheme lets analytics record which app a link opens, never the link itself */}
+            <main className="rack flex-1 flex flex-col justify-center pt-2 pb-14 sm:pb-20" data-link-scheme={invalid ? 'invalid' : scheme || 'unknown'}>
+                {auto && <AutoOpen url={url} />}
 
-                        {web && host && (
-                            <div className="mt-10 enter" style={{ '--i': 2 }}>
-                                <div className="field-label">Website</div>
-                                <div className="bg-deep px-5 py-4 text-lead font-semibold break-all">{host}</div>
-                            </div>
-                        )}
+                <Unit className="enter w-full max-w-[680px] mx-auto grid gap-5 px-4 pt-[30px] pb-8 sm:px-9 sm:pb-9">
+                    {/* The lamps repeat what the text says (opens by itself, or asks), so they're hidden from screen readers */}
+                    <div className="strip px-3 sm:px-1.5">
+                        <span className="print model"><b>LinkOpen</b> <span>· Shared link</span></span>
+                        <span className="lamps print" aria-hidden="true">
+                            {invalid
+                                ? <span>Error <Led on color={RED} /></span>
+                                : <>
+                                    <span>Open <Led on={auto} /></span>
+                                    <span>Ask <Led on={!auto} /></span>
+                                </>}
+                        </span>
+                    </div>
 
-                        {action && (
-                            <a
+                    <div className="bezel">
+                        <div className="glass">
+                            <DotMatrix layouts={[{ cols: DISPLAY_COLS, lines: lines.length, min: 0 }]} lines={lines} />
+                        </div>
+                    </div>
+
+                    <div className="px-1.5">
+                        <h1 className="font-medium text-[clamp(28px,2.4vw,34px)] leading-[1.12] tracking-[-.035em] text-balance">{title}</h1>
+                        <p className="lede mt-3">{lead}</p>
+                    </div>
+
+                    {/* On phones the key comes first, so a long app link can't push it off the screen;
+                        a website's address stays above it, to be read before anyone continues */}
+                    {action && (
+                        <div className="grid gap-5 sm:grid-cols-[1fr_164px] sm:items-center">
+                            <Lcd>
+                                {web && host && (
+                                    <div className="mb-4">
+                                        <div className="print">Website</div>
+                                        <code className="block mt-1 text-[clamp(18px,1.6vw,22px)] leading-snug break-all text-amber-lit [text-shadow:0_0_14px_rgba(255,170,50,.55)]">{host}</code>
+                                    </div>
+                                )}
+                                <div className="print">{web ? 'Full address' : 'The link'}</div>
+                                <code className={`block mt-1 text-[15px] leading-normal break-all ${web ? 'text-lcd-ink' : 'text-amber-lit [text-shadow:0_0_14px_rgba(255,170,50,.55)]'}`}>{url}</code>
+                            </Lcd>
+                            <CopyKey
                                 href={url}
                                 rel="nofollow ugc"
-                                className="btn btn-primary mt-10 min-h-16 w-full sm:w-auto sm:min-w-80 text-lead enter"
-                                style={{ '--i': 3 }}
-                            >
-                                {action}
-                                <OpenIcon />
-                            </a>
-                        )}
+                                aria-label={action}
+                                ready
+                                glyph="arrow"
+                                label={verb}
+                                spec={rest.join(' ')}
+                                className={`w-full max-w-[300px] h-[124px] justify-self-center sm:w-[164px] sm:h-[164px] [&_small]:text-[13px] ${web ? '' : 'max-sm:order-first'}`}
+                            />
+                        </div>
+                    )}
 
-                        {invalid && (
-                            <a href="/" className="btn btn-secondary mt-10 w-full sm:w-auto enter" style={{ '--i': 2 }}>
-                                Go to LinkOpen
-                            </a>
-                        )}
+                    {!invalid && !web && (
+                        <p className="px-1.5 text-[14.5px] leading-normal text-graphite-2">
+                            Nothing happening? {app || 'The app this link opens'} might not be installed on this device.
+                        </p>
+                    )}
 
-                        {!invalid && (
-                            <div className="mt-12 enter" style={{ '--i': 4 }}>
-                                <div className="field-label" id="target-label">{web ? 'Full address' : 'The link'}</div>
-                                <code className="output">{url}</code>
-                                {!web && (
-                                    <p className="mt-4 text-soft max-w-[52ch]">
-                                        Nothing happening? {app || 'The app this link opens'} might not be installed on this device.
-                                    </p>
-                                )}
-                            </div>
-                        )}
-                    </div>
-                    {!invalid && <LottieLoop name="door" className="order-first lg:order-none w-28 sm:w-36 lg:w-full lg:max-w-[24rem] lg:col-span-4 lg:justify-self-end -ml-2 mb-6 lg:m-0 enter" />}
-                </div>
-            </div>
+                    {invalid && <PushButton href="/" className="mt-0 ml-1.5">Go to LinkOpen</PushButton>}
+                </Unit>
 
-            <div className="bg-deep">
-                <div className="frame py-6">
-                    <p className="max-w-[62ch]">
-                        Made with <a href="/" className="link font-semibold">LinkOpen</a>, which turns slack://, obsidian:// and other app links into links that stay clickable in Notion, GitHub and email.
-                    </p>
-                </div>
-            </div>
+                <p className="enter mt-10 mx-auto max-w-[62ch] text-center text-[15px] leading-normal text-graphite-2" style={{ '--i': 1 }}>
+                    Made with <a href="/" className="font-medium text-graphite underline underline-offset-[.2em] decoration-[1.5px] decoration-black/25 hover:text-orange-ink hover:decoration-orange-ink">LinkOpen</a>, which turns slack://, obsidian:// and other app links into links that stay clickable in Notion, GitHub and email.
+                </p>
+            </main>
+
             <Footer compact />
-        </main>
+        </div>
     )
 }

@@ -1,7 +1,10 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import CopyButton from 'components/tools/copy-button'
+import Lcd from 'components/hifi/lcd'
+import Led from 'components/hifi/led'
+import cx from 'components/hifi/cx'
+import Readout from 'components/tools/readout'
 import {
     BADGES,
     badgeAlt,
@@ -12,7 +15,17 @@ import {
     badgeHtml,
 } from 'utils/readme-badge'
 
+// The README badge maker as a unit: the app link and the badge on screens on the
+// left; on the right the badge as GitHub shows it, light and dark, and the
+// snippets to copy. The Markdown, the one most READMEs want, gets the orange key.
+
 const EXAMPLE = 'vscode://vscode.git/clone?url=https%3A%2F%2Fgithub.com%2Finlife%2Fspx'
+const RED = '#ff5a3c'
+
+const THEMES = [
+    { id: 'light', label: 'Light theme', className: 'light text-[#59636e]' },
+    { id: 'dark', label: 'Dark theme', className: 'dark text-[#9198a1]' },
+]
 
 const ERRORS = {
     'no-scheme': 'That doesn’t look like an app link. It should start with a scheme, like vscode:// or obsidian://.',
@@ -41,15 +54,13 @@ export default function BadgeClient() {
     ]
 
     return (
-        <div data-ui className="bg-deep p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8">
-            <div className="lg:col-span-5 min-w-0 grid gap-6 content-start">
-                <div>
-                    <div className="flex items-end justify-between gap-4 mb-2.5">
-                        <label htmlFor="badge-url" className="field-label mb-0">App link</label>
-                        <button type="button" onClick={() => setUrl(EXAMPLE)} className="link font-semibold text-small">
-                            Use an example
-                        </button>
-                    </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-8 gap-y-7 items-start">
+            <div className="lg:col-span-5 min-w-0 grid gap-5 content-start">
+                <Lcd>
+                    <label htmlFor="badge-url" className="print">
+                        App link
+                        <Led on={!!link || !!error} color={error ? RED : undefined} />
+                    </label>
                     <input
                         id="badge-url"
                         type="text"
@@ -63,52 +74,62 @@ export default function BadgeClient() {
                         placeholder="vscode://vscode.git/clone?url=…"
                         aria-describedby="badge-url-status"
                         aria-invalid={!!error}
-                        className="field"
+                        className="entry lg:text-[18px]"
                     />
-                    <p id="badge-url-status" role="status" className={`field-hint ${error ? 'font-semibold text-ink' : ''}`}>
+                    <p id="badge-url-status" role="status" className={cx('status', error && 'text-[#ff8a70]')}>
                         {error || 'A vscode://, obsidian://, slack:// or other app link.'}
                     </p>
-                </div>
+                </Lcd>
 
-                <div>
-                    <label htmlFor="badge-choice" className="field-label">Badge</label>
-                    <select
-                        id="badge-choice"
-                        value={choice}
-                        onChange={e => setChoice(e.target.value)}
-                        aria-describedby="badge-choice-hint"
-                        className="field"
-                    >
-                        <option value="auto">Auto ({badgeAlt(autoBadge)})</option>
-                        {BADGES.map(b => (
-                            <option key={b.id} value={b.id}>{badgeAlt(b)}</option>
-                        ))}
-                    </select>
-                    <p id="badge-choice-hint" className="field-hint">Auto picks the badge from the link’s scheme.</p>
-                </div>
+                <button type="button" onClick={() => setUrl(EXAMPLE)} className={cx('cap key justify-self-start ml-1.5', url === EXAMPLE && 'live')}>
+                    <span className="face">
+                        <b>Use an example</b>
+                        <Led on={url === EXAMPLE} />
+                    </span>
+                </button>
+
+                <Lcd>
+                    <label htmlFor="badge-choice" className="lab mt-0">Badge</label>
+                    <div className="relative">
+                        <select
+                            id="badge-choice"
+                            value={choice}
+                            onChange={e => setChoice(e.target.value)}
+                            aria-describedby="badge-choice-hint"
+                            className="inp block w-full appearance-none pr-10 text-[16px] text-lcd-ink cursor-pointer [&_option]:bg-white [&_option]:text-graphite"
+                        >
+                            <option value="auto">Auto ({badgeAlt(autoBadge)})</option>
+                            {BADGES.map(b => (
+                                <option key={b.id} value={b.id}>{badgeAlt(b)}</option>
+                            ))}
+                        </select>
+                        <svg className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-lcd-soft" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                    </div>
+                    <p id="badge-choice-hint" className="mt-1.5 text-[13.5px] leading-[1.45] text-lcd-soft">Auto picks the badge from the link’s scheme.</p>
+                </Lcd>
 
                 {result.keptByGitHub && (
-                    <div className="bg-ground p-4 sm:p-5">
-                        <div className="font-semibold">
-                            GitHub keeps <code>{result.scheme}:</code> links
+                    <div className="flex items-start gap-3 px-1.5">
+                        <Led on className="mt-2.5" />
+                        <div>
+                            <div className="font-medium">
+                                GitHub keeps <code>{result.scheme}:</code> links
+                            </div>
+                            <p className="mt-0.5 text-[14px] leading-[1.45] text-graphite-2">
+                                You can put this link in your README as it is. The badge below works too
+                                {result.type === '0' ? ', but it opens a LinkOpen page that asks people to confirm before going to the site.' : '.'}
+                            </p>
                         </div>
-                        <p className="mt-1 text-small text-soft">
-                            You can put this link in your README as it is. The badge below works too
-                            {result.type === '0' ? ', but it opens a LinkOpen page that asks people to confirm before going to the site.' : '.'}
-                        </p>
                     </div>
                 )}
             </div>
 
-            <div className="lg:col-span-7 min-w-0 grid gap-8 content-start">
-                <div>
-                    <div className="field-label">Preview{link ? ': click it to try the link' : ''}</div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2">
-                        {[
-                            { id: 'light', label: 'Light theme', className: 'bg-white text-[#59636e]' },
-                            { id: 'dark', label: 'Dark theme', className: 'bg-[#0d1117] text-[#9198a1]' },
-                        ].map(theme => (
-                            <div key={theme.id} className={`${theme.className} px-5 py-6 flex items-center justify-between gap-4`}>
+            <div className="lg:col-span-7 min-w-0 grid gap-5 content-start">
+                <Lcd>
+                    <div><span className="print">Preview</span>{link && <span className="text-[13.5px] text-lcd-soft">: click it to try the link</span>}</div>
+                    <div className="badgebox mt-3 grid grid-cols-1 sm:grid-cols-2">
+                        {THEMES.map(theme => (
+                            <div key={theme.id} className={`${theme.className} items-center justify-between gap-4`}>
                                 {link ? (
                                     <a href={link} target="_blank" rel="noopener noreferrer" data-preview={theme.id}>
                                         <img src={previewSrc} alt={badgeAlt(badge)} height="20" className="block h-5 w-auto" />
@@ -116,23 +137,23 @@ export default function BadgeClient() {
                                 ) : (
                                     <img src={previewSrc} alt={badgeAlt(badge)} height="20" className="block h-5 w-auto opacity-60" data-preview={theme.id} />
                                 )}
-                                <span className="text-small">{theme.label}</span>
+                                <span className="text-[13.5px]">{theme.label}</span>
                             </div>
                         ))}
                     </div>
-                </div>
+                </Lcd>
 
-                {outputs.map(o => (
-                    <div key={o.id}>
-                        <div className="flex items-end justify-between gap-4 mb-3">
-                            <span className="field-label mb-0" id={`badge-out-${o.id}`}>{o.name}</span>
-                            <CopyButton value={o.value} disabled={!o.value} describedBy={`badge-out-${o.id}`} />
-                        </div>
-                        <code data-output={o.id} className="output" data-empty={!o.value}>
-                            {o.value || 'Paste an app link on the left.'}
-                        </code>
-                        <p className="field-hint">{o.hint}</p>
-                    </div>
+                {outputs.map((o, i) => (
+                    <Readout
+                        key={o.id}
+                        id={`badge-out-${o.id}`}
+                        label={o.name}
+                        value={o.value}
+                        empty="Paste an app link on the left."
+                        hint={o.hint}
+                        main={i === 0}
+                        data-output={o.id}
+                    />
                 ))}
             </div>
         </div>

@@ -1,7 +1,6 @@
 import PageShell from 'components/page-shell'
 import DocSection from 'components/doc-section'
-import LottieLoop from 'components/lottie-loop'
-import { CardGrid } from 'components/integrations'
+import { IntegrationModules } from 'components/integrations'
 import { GROUPS, INTEGRATIONS, anchorRedirects } from 'utils/data/integrations'
 
 export const metadata = {
@@ -19,7 +18,7 @@ export const metadata = {
 // This page used to hold every integration, so older links point at its
 // sections (/integrations#raycast). Send those to the section's own page. It
 // runs before the page paints; without JavaScript the anchor still lands on
-// the integration's card, which carries the old id.
+// the integration's module, which carries the old id.
 const redirectScript = `(function(){var m=${JSON.stringify(anchorRedirects())};var id=location.hash.slice(1);if(Object.prototype.hasOwnProperty.call(m,id))location.replace('/integrations/'+m[id])})()`
 
 export default function IntegrationsPage() {
@@ -33,24 +32,22 @@ export default function IntegrationsPage() {
             crumbs={[{ href: '/', label: 'Home' }, { label: 'Integrations' }]}
             title="Integrations"
             intro="Make LinkOpen links from the tools you already use, without opening the site. Each one has its own page with the setup and the code."
-            aside={<LottieLoop name="apps" className="w-full max-w-[14rem] lg:max-w-[20rem] lg:ml-auto" />}
         >
             <script dangerouslySetInnerHTML={{ __html: redirectScript }} />
 
-            <section aria-label="All integrations" className="ground-paper py-20 sm:py-32">
-                <div className="frame grid gap-16 sm:gap-24">
+            {/* The rack, one shelf per group: its name on the left, its modules on the right */}
+            <section aria-label="All integrations" className="hifi">
+                <div className="rack grid gap-[clamp(72px,11vh,128px)]">
                     {groups.map(group => (
-                        <section key={group.id} aria-labelledby={`${group.id}-title`} className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-6">
-                            <h2 id={`${group.id}-title`} className="lg:col-span-4 display text-head" data-rise>{group.title}</h2>
-                            <div className="lg:col-span-8 min-w-0">
-                                <CardGrid integrations={group.items} ground="paper" anchors />
-                            </div>
+                        <section key={group.id} aria-labelledby={`${group.id}-title`} className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8 items-start">
+                            <h2 id={`${group.id}-title`} className="heading lg:col-span-4 lg:sticky lg:top-16" data-rise>{group.title}</h2>
+                            <IntegrationModules integrations={group.items} anchors className="lg:col-start-5 lg:col-span-8" />
                         </section>
                     ))}
                 </div>
             </section>
 
-            <DocSection id="your-own" title="Make your own" ground="main">
+            <DocSection id="your-own" title="Make your own">
                 <p>
                     The shortcuts and scripts here run on one free <a href="/integrations/api">API</a>: send it an app link and it returns the https link, the same one the <a href="/">converter</a> makes.
                 </p>

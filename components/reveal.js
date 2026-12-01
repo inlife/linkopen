@@ -13,7 +13,7 @@ import { useEffect } from 'react'
 export default function Reveal() {
     useEffect(() => {
         const root = document.documentElement
-        let pending = [...document.querySelectorAll('[data-rise], .shutter')]
+        let pending = [...document.querySelectorAll('[data-rise]')]
         let frame = 0
 
         const check = () => {

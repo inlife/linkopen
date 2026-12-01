@@ -1,6 +1,7 @@
 import ToolShell from 'components/tools/tool-shell'
 import Faq from 'components/tools/faq'
 import MarkdownClient from 'components/tools/markdown-client'
+import TableSection from 'components/tools/table-section'
 
 export const metadata = {
     title: 'Markdown Link Generator',
@@ -65,34 +66,36 @@ export default function MarkdownLinkGeneratorPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppLd) }}
             />
 
-            <section aria-labelledby="syntax-title" className="ground-paper py-20 sm:py-32">
-                <div className="frame">
-                    <h2 id="syntax-title" className="display text-head">Link syntax by format</h2>
-                    <p className="mt-8 max-w-[62ch]" data-rise>
-                        Pasting a slack://, obsidian:// or zoommtg:// link? Correct syntax won’t help if the app drops the scheme. The <a href="/tools/url-compatibility-checker" className="link">compatibility checker</a> shows which ones do.
-                    </p>
-                    <div className="relative mt-10 overflow-x-auto" data-rise>
-                        <table className="data-table">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Where</th>
-                                    <th scope="col">Syntax</th>
-                                    <th scope="col">Notes</th>
+            <TableSection
+                titleId="syntax-title"
+                title="Link syntax by format"
+                intro={<>
+                    Pasting a slack://, obsidian:// or zoommtg:// link? Correct syntax won’t help if the app drops the scheme. The <a href="/tools/url-compatibility-checker" className="link">compatibility checker</a> shows which ones do.
+                </>}
+            >
+                {/* On phones a row stacks instead of scrolling sideways; the rows keep their roles,
+                    which some browsers drop from a table row laid out as a grid */}
+                <div className="relative mt-10 overflow-x-auto" data-rise>
+                    <table className="data-table">
+                        <thead className="max-sm:sr-only">
+                            <tr>
+                                <th scope="col">Where</th>
+                                <th scope="col">Syntax</th>
+                                <th scope="col">Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {SYNTAX.map(row => (
+                                <tr key={row.surface} role="row" className="max-sm:grid max-sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                                    <th scope="row" role="rowheader" className="font-semibold md:min-w-[10rem]">{row.surface}</th>
+                                    <td role="cell" className="md:min-w-[12rem]"><code className="break-all">{row.syntax}</code></td>
+                                    <td role="cell" className="md:min-w-[16rem] max-sm:col-span-full max-sm:border-t-0 max-sm:pt-0">{row.notes}</td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                {SYNTAX.map(row => (
-                                    <tr key={row.surface}>
-                                        <th scope="row" className="font-semibold min-w-[10rem]">{row.surface}</th>
-                                        <td className="min-w-[12rem]"><code className="break-all">{row.syntax}</code></td>
-                                        <td className="min-w-[16rem]">{row.notes}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                            ))}
+                        </tbody>
+                    </table>
                 </div>
-            </section>
+            </TableSection>
 
             <Faq items={FAQ_ITEMS} />
         </ToolShell>

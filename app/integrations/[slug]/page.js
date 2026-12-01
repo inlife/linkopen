@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation'
 import PageShell from 'components/page-shell'
 import DocSection from 'components/doc-section'
-import { CardGrid, IntegrationFacts, SectionAside, SectionBody } from 'components/integrations'
+import PushButton from 'components/hifi/push-button'
+import { IntegrationFacts, IntegrationModules, SectionAside, SectionBody } from 'components/integrations'
 import { INTEGRATIONS, integrationBySlug } from 'utils/data/integrations'
 
 // One page per entry in utils/data/integrations.js, built at deploy time.
@@ -43,9 +44,6 @@ export default async function IntegrationPage({ params }) {
     if (!integration) notFound()
 
     const { name, summary, sections } = integration
-    // Paper first, so the body stands apart from the green title band; the closing list takes the other ground
-    const groundOf = i => (i % 2 === 0 ? 'paper' : 'main')
-    const closing = groundOf(sections.length)
 
     return (
         <PageShell
@@ -55,27 +53,24 @@ export default async function IntegrationPage({ params }) {
             intro={summary}
             aside={<IntegrationFacts integration={integration} />}
         >
-            {sections.map((section, i) => (
+            {sections.map(section => (
                 <DocSection
                     key={section.title}
                     id={section.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
                     title={section.title}
-                    ground={groundOf(i)}
                     aside={section.aside && <SectionAside items={section.aside} />}
                 >
                     <SectionBody blocks={section.body} />
                 </DocSection>
             ))}
 
-            <section aria-labelledby="more-title" className={`ground-${closing} py-20 sm:py-32`}>
-                <div className="frame">
+            <section aria-labelledby="more-title" className="hifi room">
+                <div className="rack">
                     <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-                        <h2 id="more-title" className="display text-head">More integrations</h2>
-                        <a href="/integrations" className="link font-semibold">All integrations</a>
+                        <h2 id="more-title" className="heading" data-rise>More integrations</h2>
+                        <PushButton href="/integrations" className="mt-0" data-rise style={{ '--i': 1 }}>All integrations</PushButton>
                     </div>
-                    <div className="mt-10 sm:mt-14">
-                        <CardGrid integrations={others(integration)} ground={closing} wide />
-                    </div>
+                    <IntegrationModules integrations={others(integration)} wide className="mt-[clamp(40px,6vh,64px)]" />
                 </div>
             </section>
         </PageShell>

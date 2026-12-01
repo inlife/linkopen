@@ -1,6 +1,5 @@
 import PageShell from 'components/page-shell'
 import ToolRows from 'components/tool-rows'
-import LottieLoop from 'components/lottie-loop'
 import { ALL_TOOLS } from 'components/tools/tool-shell'
 
 export const metadata = {
@@ -46,11 +45,9 @@ export default function ToolsIndex() {
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
-            <section aria-labelledby="tools-list-title" className="ground-main pb-28 sm:pb-44">
-                <div className="frame">
-                    <h2 id="tools-list-title" className="sr-only">What each tool does</h2>
-                    <ToolRows aside={<LottieLoop name="toolkit" ratio="4 / 5" className="w-full max-w-[13rem] md:max-w-[24rem]" />} />
-                </div>
+            <section aria-labelledby="tools-list-title" className="hifi rack pb-[clamp(96px,15vh,170px)]">
+                <h2 id="tools-list-title" className="sr-only">What each tool does</h2>
+                <ToolRows />
             </section>
         </PageShell>
     )

@@ -1,112 +1,156 @@
+import { Fragment } from 'react'
 import Inline from 'components/inline'
 import Snippet from 'components/tools/snippet'
 import * as fragments from 'components/home-fragments'
+import Unit from 'components/hifi/unit'
+import PrintLabel from 'components/hifi/print-label'
+import PushButton from 'components/hifi/push-button'
+import CopyKey from 'components/hifi/copy-key'
+import cx from 'components/hifi/cx'
 
 // Server components that draw an integration from utils/data/integrations.js:
-// the card on the hub, the facts beside the page title, and each section's
+// its module on the hub, the facts beside the page title, and each section's
 // text and pictures.
 
-const Arrow = ({ className = '' }) => (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-        <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-)
-
-// A solid block, so it reads as something to click. On paper it fills green on
-// hover; on green it fills white, like the secondary button.
-const CARD_GROUND = {
-    paper: 'bg-paper-2 text-night hover:bg-ground hover:text-ink',
-    main: 'bg-deep text-ink hover:bg-ink hover:text-ground',
-}
-
-export function IntegrationCard({ integration, ground = 'paper', anchor = false }) {
+// A module for the rack: where it runs printed on the faceplate, the name, the
+// sentence, and a push button to its page. `anchor` gives it the integration's
+// old /integrations#<id> (the hub only).
+function IntegrationModule({ integration, seed, anchor, style }) {
     const { slug, name, platforms, summary, anchors } = integration
+    const href = `/integrations/${slug}`
     return (
-        <a
-            href={`/integrations/${slug}`}
+        <Unit
+            as="li"
+            seed={seed}
             id={anchor ? anchors?.[0] : undefined}
-            className={`group flex flex-col gap-3 h-full p-5 sm:p-6 transition-colors duration-150 scroll-mt-4 ${CARD_GROUND[ground]}`}
+            className="module bare scroll-mt-4"
+            data-rise
+            style={style}
         >
-            <div className="flex items-center justify-between gap-4">
-                <h3 className="text-lead font-semibold underline-offset-[0.2em] decoration-2 group-hover:underline">{name}</h3>
-                <Arrow className="shrink-0 w-6 h-6 transition-transform duration-200 group-hover:translate-x-1" />
-            </div>
-            <p className="text-small font-semibold">{platforms}</p>
-            <p className="max-w-[44ch]">{summary}</p>
-        </a>
+            <PrintLabel>{platforms}</PrintLabel>
+            <h3 className="subheading"><a href={href}>{name}</a></h3>
+            <p>{summary}</p>
+            <PushButton href={href}>How to use it<span className="sr-only">: {name}</span></PushButton>
+        </Unit>
     )
 }
 
-// Cards two to a row from small screens up (four with `wide`, from large screens).
-// A lone last card takes two columns. `anchors` gives each card its
-// integration's old /integrations#<id> (the hub only).
-export function CardGrid({ integrations, ground, anchors = false, wide = false }) {
+// Modules two to a row from small screens up (four with `wide`, from large
+// screens). A lone last module takes two columns. `anchors`: see IntegrationModule.
+export function IntegrationModules({ integrations, anchors = false, wide = false, className }) {
     return (
-        <ul className={`grid grid-cols-1 sm:grid-cols-2 ${wide ? 'lg:grid-cols-4' : ''} gap-3 sm:[&>li:last-child:nth-child(odd)]:col-span-2`}>
+        <ul className={cx('grid grid-cols-1 sm:grid-cols-2 gap-[clamp(24px,2.6vw,40px)] sm:[&>li:last-child:nth-child(odd)]:col-span-2', wide && 'lg:grid-cols-4', className)}>
             {integrations.map((integration, i) => (
-                <li key={integration.slug} data-rise style={{ '--i': i % 4 }}>
-                    <IntegrationCard integration={integration} ground={ground} anchor={anchors} />
-                </li>
+                <IntegrationModule
+                    key={integration.slug}
+                    integration={integration}
+                    seed={i + 3}
+                    anchor={anchors}
+                    style={{ '--i': i % (wide ? 4 : 2) }}
+                />
             ))}
         </ul>
     )
 }
 
-// Beside the title: where it runs, what it sends, where to get it.
+// Beside the title, like the plate on the back of a unit: where it runs, what it
+// sends, its source; and where to get it, as the orange key.
 export function IntegrationFacts({ integration }) {
     const { platforms, sends, install, source } = integration
     return (
         <div>
             <dl className="grid gap-5">
                 <div>
-                    <dt className="text-soft text-small">Works on</dt>
-                    <dd className="font-semibold">{platforms}</dd>
+                    <dt className="print">Works on</dt>
+                    <dd className="mt-1 font-medium">{platforms}</dd>
                 </div>
                 <div>
-                    <dt className="text-soft text-small">Sends</dt>
-                    <dd>{sends}</dd>
+                    <dt className="print">Sends</dt>
+                    <dd className="mt-1 text-graphite-2">{sends}</dd>
                 </div>
                 {source && (
                     <div>
-                        <dt className="text-soft text-small">Source</dt>
-                        <dd><a href={source} className="link font-semibold break-all">{source.replace(/^https?:\/\//, '')}</a></dd>
+                        <dt className="print">Source</dt>
+                        <dd className="mt-1">
+                            <a
+                                href={source}
+                                className="font-mono text-[15px] underline decoration-black/25 decoration-[1.5px] underline-offset-[.25em] transition-colors hover:text-orange-ink hover:decoration-orange-ink"
+                            >
+                                {/* On a narrow plate it breaks after a slash, not inside a name */}
+                                {source.replace(/^https?:\/\//, '').split('/').map((part, i) => (
+                                    <Fragment key={i}>{i > 0 && <>/<wbr /></>}<span className="whitespace-nowrap">{part}</span></Fragment>
+                                ))}
+                            </a>
+                        </dd>
                     </div>
                 )}
             </dl>
             {install && (
-                <a href={install.url} className="btn btn-primary mt-8 w-full sm:w-auto">
-                    {install.label}
-                    <Arrow className="nudge" />
-                </a>
+                <CopyKey
+                    href={install.url}
+                    ready
+                    glyph="arrow"
+                    label={install.label}
+                    spec={new URL(install.url).host}
+                    className="mt-7 w-full max-w-[280px] h-[140px] [&_small]:text-[13px]"
+                />
             )}
         </div>
+    )
+}
+
+// Numbered steps, each number on a small screen of its own. role="list" keeps
+// the list for VoiceOver, which drops it when the markers are hidden.
+export function Steps({ items }) {
+    return (
+        <ol role="list" className="list-none pl-0 grid gap-5">
+            {items.map((item, i) => (
+                <li key={i} className="mt-0 grid grid-cols-[auto_1fr] gap-x-4 items-start">
+                    <span className="-mt-0.5 grid place-items-center min-w-8 h-8 px-1.5 rounded-md bg-lcd text-lcd-ink font-mono text-[14px] leading-none shadow-[inset_0_2px_6px_rgba(0,0,0,.9),0_0_0_3px_#2b2c2f,0_1px_0_3px_rgba(255,255,255,.7)]">
+                        {i + 1}
+                    </span>
+                    <span>{item}</span>
+                </li>
+            ))}
+        </ol>
     )
 }
 
 export function SectionBody({ blocks }) {
     return blocks.map((block, i) => {
         if (typeof block === 'string') return <p key={i}><Inline text={block} /></p>
-        if (block.steps) return <ol key={i}>{block.steps.map((s, j) => <li key={j}><Inline text={s} /></li>)}</ol>
+        if (block.steps) return <Steps key={i} items={block.steps.map((s, j) => <Inline key={j} text={s} />)} />
         if (block.list) return <ul key={i}>{block.list.map((s, j) => <li key={j}><Inline text={s} /></li>)}</ul>
         if (block.table) return <Table key={i} {...block.table} />
         return null
     })
 }
 
+// On phones a row stacks instead of scrolling sideways: the name and its values on
+// one line, the notes under them. The rows keep their roles, which some browsers
+// drop from a table row laid out as a grid.
 function Table({ head, rows }) {
     const last = head.length - 1
     return (
         <div className="relative overflow-x-auto">
             <table className="data-table">
-                <thead>
+                <thead className="max-sm:sr-only">
                     <tr>{head.map(h => <th key={h} scope="col">{h}</th>)}</tr>
                 </thead>
                 <tbody>
                     {rows.map((row, i) => (
-                        <tr key={i}>
+                        <tr key={i} role="row" className="max-sm:grid max-sm:grid-cols-[auto_1fr]">
                             {row.map((cell, j) => j === 0
-                                ? <th key={j} scope="row"><Inline text={cell} /></th>
-                                : <td key={j} className={j === last ? 'min-w-[14rem]' : 'whitespace-nowrap'}><Inline text={cell} /></td>)}
+                                ? <th key={j} scope="row" role="rowheader"><Inline text={cell} /></th>
+                                : (
+                                    <td
+                                        key={j}
+                                        role="cell"
+                                        className={j === last ? 'min-w-[14rem] max-sm:min-w-0 max-sm:col-span-full max-sm:border-t-0 max-sm:pt-0' : 'whitespace-nowrap'}
+                                    >
+                                        <Inline text={cell} />
+                                    </td>
+                                ))}
                         </tr>
                     ))}
                 </tbody>
@@ -115,16 +159,18 @@ function Table({ head, rows }) {
     )
 }
 
+// What sits beside a section's text. A drawn piece of an app goes in a unit, as
+// on the home page; snippets carry their own screens.
 export function SectionAside({ items }) {
     return items.map((item, i) => {
         if (item.response !== undefined) return <Snippet key={i} response value={item.response} />
         if (item.code !== undefined) return <Snippet key={i} label={item.label} value={item.code} />
         if (item.image) {
-            return <img key={i} data-ui src={item.image} alt={item.alt} width={item.width} height={item.height} className="block w-full h-auto" />
+            return <img key={i} src={item.image} alt={item.alt} width={item.width} height={item.height} className="block w-full h-auto rounded-md" />
         }
         if (item.fragment) {
-            const Fragment = fragments[item.fragment]
-            return Fragment ? <Fragment key={i} /> : null
+            const Piece = fragments[item.fragment]
+            return Piece ? <Unit key={i} seed={i + 2} className="px-[22px] pt-[26px] pb-[30px] sm:px-[30px]"><Piece /></Unit> : null
         }
         return null
     })
