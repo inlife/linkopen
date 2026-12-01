@@ -14,7 +14,7 @@ export const metadata = {
         title: 'README Badge Maker | LinkOpen',
         description: 'Open in VS Code, Obsidian or Slack badges for GitHub READMEs, linked through https.',
         url: 'https://linkopen.app/tools/readme-badge',
-        images: ['/preview.png?v=2'],
+        images: ['/brand/preview-1200x630.png'],
     },
 }
 

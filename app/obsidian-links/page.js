@@ -16,7 +16,7 @@ export const metadata = {
         title: 'How to Share Obsidian Links | LinkOpen',
         description: 'Copy an obsidian:// link to a note and make it clickable in Notion, Slack, GitHub or email.',
         url: 'https://linkopen.app/obsidian-links',
-        images: ['/preview.png?v=2'],
+        images: ['/brand/preview-1200x630.png'],
     },
 }
 

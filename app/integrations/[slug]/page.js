@@ -25,7 +25,7 @@ export async function generateMetadata({ params }) {
             title: `${name} integration | LinkOpen`,
             description: summary,
             url: `https://linkopen.app/integrations/${slug}`,
-            images: ['/preview.png?v=2'],
+            images: ['/brand/preview-1200x630.png'],
         },
     }
 }

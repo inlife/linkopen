@@ -11,7 +11,7 @@ export const metadata = {
         title: 'Deep Link Builder | LinkOpen',
         description: 'Build Slack, Obsidian, Zoom, Notion and Figma deep links from a form.',
         url: 'https://linkopen.app/tools/deep-link-builder',
-        images: ['/preview.png?v=2'],
+        images: ['/brand/preview-1200x630.png'],
     },
 }
 

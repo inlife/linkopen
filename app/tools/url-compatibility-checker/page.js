@@ -13,7 +13,7 @@ export const metadata = {
         title: 'URL Compatibility Checker | LinkOpen',
         description: 'See which apps keep a custom-scheme link clickable and which turn it into plain text.',
         url: 'https://linkopen.app/tools/url-compatibility-checker',
-        images: ['/preview.png?v=2'],
+        images: ['/brand/preview-1200x630.png'],
     },
 }
 

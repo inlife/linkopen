@@ -116,8 +116,8 @@
   /* The masthead: the name, and the index set out like indicator labels, each with its lamp */
   .masthead { display: flex; justify-content: space-between; align-items: center; gap: 16px 28px; padding-block: 26px; }
   .wordmark { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -.01em; }
-  .wordmark svg { width: 26px; height: 26px; transition: transform .5s var(--ease-spring); }
-  .wordmark:hover svg { transform: rotate(90deg); }
+  .wordmark img { width: 26px; height: 26px; transition: filter .3s; }
+  .wordmark:hover img { filter: brightness(1.25); }
   .index { display: flex; gap: clamp(18px, 2.6vw, 36px); }
   .index a, .masthead .contact { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 4px 2px; }
   .index a span, .masthead .contact span { transition: color .2s; margin-right: -.14em; }
