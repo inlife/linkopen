@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- LinkOpen: an arrow lit on a 7×7 dot-matrix display. The 16 and 32 px cut is public/favicon.svg. -->
+  <defs>
+    <linearGradient id="bezel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3b40"/><stop offset="1" stop-color="#222326"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#ffad33" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#ffad33" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#ffad33" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lit" cx=".4" cy=".35" r=".7">
+      <stop offset="0" stop-color="#ffd27a"/><stop offset=".6" stop-color="#ffad33"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bezel)"/>
+  <rect x="5" y="5" width="54" height="54" rx="10" fill="#131416"/>
+  <g fill="#26272b">
+    <circle cx="10.4" cy="10.4" r="2.15"/>
+    <circle cx="17.6" cy="10.4" r="2.15"/>
+    <circle cx="24.8" cy="10.4" r="2.15"/>
+    <circle cx="32" cy="10.4" r="2.15"/>
+    <circle cx="39.2" cy="10.4" r="2.15"/>
+    <circle cx="46.4" cy="10.4" r="2.15"/>
+    <circle cx="53.6" cy="10.4" r="2.15"/>
+    <circle cx="10.4" cy="17.6" r="2.15"/>
+    <circle cx="17.6" cy="17.6" r="2.15"/>
+    <circle cx="53.6" cy="17.6" r="2.15"/>
+    <circle cx="10.4" cy="24.8" r="2.15"/>
+    <circle cx="17.6" cy="24.8" r="2.15"/>
+    <circle cx="24.8" cy="24.8" r="2.15"/>
+    <circle cx="32" cy="24.8" r="2.15"/>
+    <circle cx="53.6" cy="24.8" r="2.15"/>
+    <circle cx="10.4" cy="32" r="2.15"/>
+    <circle cx="17.6" cy="32" r="2.15"/>
+    <circle cx="24.8" cy="32" r="2.15"/>
+    <circle cx="39.2" cy="32" r="2.15"/>
+    <circle cx="53.6" cy="32" r="2.15"/>
+    <circle cx="10.4" cy="39.2" r="2.15"/>
+    <circle cx="17.6" cy="39.2" r="2.15"/>
+    <circle cx="32" cy="39.2" r="2.15"/>
+    <circle cx="39.2" cy="39.2" r="2.15"/>
+    <circle cx="53.6" cy="39.2" r="2.15"/>
+    <circle cx="10.4" cy="46.4" r="2.15"/>
+    <circle cx="24.8" cy="46.4" r="2.15"/>
+    <circle cx="32" cy="46.4" r="2.15"/>
+    <circle cx="39.2" cy="46.4" r="2.15"/>
+    <circle cx="46.4" cy="46.4" r="2.15"/>
+    <circle cx="53.6" cy="46.4" r="2.15"/>
+    <circle cx="10.4" cy="53.6" r="2.15"/>
+    <circle cx="17.6" cy="53.6" r="2.15"/>
+    <circle cx="24.8" cy="53.6" r="2.15"/>
+    <circle cx="32" cy="53.6" r="2.15"/>
+    <circle cx="39.2" cy="53.6" r="2.15"/>
+    <circle cx="46.4" cy="53.6" r="2.15"/>
+    <circle cx="53.6" cy="53.6" r="2.15"/>
+  </g>
+  <g fill="url(#glow)">
+    <circle cx="24.8" cy="17.6" r="6"/>
+    <circle cx="32" cy="17.6" r="6"/>
+    <circle cx="39.2" cy="17.6" r="6"/>
+    <circle cx="46.4" cy="17.6" r="6"/>
+    <circle cx="39.2" cy="24.8" r="6"/>
+    <circle cx="46.4" cy="24.8" r="6"/>
+    <circle cx="32" cy="32" r="6"/>
+    <circle cx="46.4" cy="32" r="6"/>
+    <circle cx="24.8" cy="39.2" r="6"/>
+    <circle cx="46.4" cy="39.2" r="6"/>
+    <circle cx="17.6" cy="46.4" r="6"/>
+  </g>
+  <g fill="url(#lit)">
+    <circle cx="24.8" cy="17.6" r="2.7"/>
+    <circle cx="32" cy="17.6" r="2.7"/>
+    <circle cx="39.2" cy="17.6" r="2.7"/>
+    <circle cx="46.4" cy="17.6" r="2.7"/>
+    <circle cx="39.2" cy="24.8" r="2.7"/>
+    <circle cx="46.4" cy="24.8" r="2.7"/>
+    <circle cx="32" cy="32" r="2.7"/>
+    <circle cx="46.4" cy="32" r="2.7"/>
+    <circle cx="24.8" cy="39.2" r="2.7"/>
+    <circle cx="46.4" cy="39.2" r="2.7"/>
+    <circle cx="17.6" cy="46.4" r="2.7"/>
+  </g>
+</svg>

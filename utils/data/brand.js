@@ -40,10 +40,14 @@ export const FRAME = {
     ],
 }
 
+// The link preview every page names for Open Graph and X (metadata `openGraph.images`)
+export const PREVIEW = { file: 'preview-1200x630.png', width: 1200, height: 630 }
+
 // Every file app/brand/[file]/route.js draws
 export const BRAND_FILES = [
     ...ICON_SIZES.map(size => `icon-${size}.png`),
     STORE_ICON.file,
     ...TILES.map(t => t.file),
     ...FRAME.files.map(f => f.file),
+    PREVIEW.file,
 ]

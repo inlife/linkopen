@@ -31,7 +31,7 @@ export const metadata = {
   publisher: 'LinkOpen',
   icons: {
     icon: '/favicon.svg',
-    apple: '/favicon.svg',
+    apple: '/brand/icon-256.png', // iOS ignores SVG touch icons
   },
   manifest: '/manifest.json',
   alternates: {
@@ -44,7 +44,7 @@ export const metadata = {
     siteName: 'LinkOpen',
     images: [
       {
-        url: '/preview.png?v=2',
+        url: '/brand/preview-1200x630.png',
         width: 1200,
         height: 630,
         alt: 'LinkOpen: make custom scheme links clickable',

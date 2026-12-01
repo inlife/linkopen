@@ -12,7 +12,7 @@ export const metadata = {
         title: 'Tools | LinkOpen',
         description: 'Small tools for working with deep links and custom URL schemes.',
         url: 'https://linkopen.app/tools',
-        images: ['/preview.png?v=2'],
+        images: ['/brand/preview-1200x630.png'],
     },
 }
 

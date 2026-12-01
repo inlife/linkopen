@@ -12,7 +12,7 @@ export const metadata = {
         title: 'URL Scheme List | LinkOpen',
         description: 'Deep link formats for common apps, with examples and links to the official docs.',
         url: 'https://linkopen.app/tools/url-scheme-registry',
-        images: ['/preview.png?v=2'],
+        images: ['/brand/preview-1200x630.png'],
     },
 }
 

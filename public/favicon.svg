@@ -1,6 +1,34 @@
-<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="32" height="32" rx="6" fill="#133621"/>
-  <path d="M8 11.5C8 10.6716 8.67157 10 9.5 10H13.5C14.3284 10 15 10.6716 15 11.5V12.5C15 13.3284 14.3284 14 13.5 14H9.5C8.67157 14 8 13.3284 8 12.5V11.5Z" fill="white"/>
-  <path d="M17 19.5C17 18.6716 17.6716 18 18.5 18H22.5C23.3284 18 24 18.6716 24 19.5V20.5C24 21.3284 23.3284 22 22.5 22H18.5C17.6716 22 17 21.3284 17 20.5V19.5Z" fill="white"/>
-  <path d="M14.5 12H17.5C17.7761 12 18 12.2239 18 12.5V19.5C18 19.7761 17.7761 20 17.5 20H14.5C14.2239 20 14 19.7761 14 19.5V12.5C14 12.2239 14.2239 12 14.5 12Z" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- LinkOpen at 16 and 32 px: the arrow on a coarser 5×5 grid, so it stays legible. The full mark is public/icon.svg. -->
+  <rect width="64" height="64" rx="14" fill="#2d2e32"/>
+  <rect x="5" y="5" width="54" height="54" rx="10" fill="#131416"/>
+  <g fill="#26272b">
+    <circle cx="13" cy="13" r="2.9"/>
+    <circle cx="22.5" cy="13" r="2.9"/>
+    <circle cx="13" cy="22.5" r="2.9"/>
+    <circle cx="22.5" cy="22.5" r="2.9"/>
+    <circle cx="32" cy="22.5" r="2.9"/>
+    <circle cx="13" cy="32" r="2.9"/>
+    <circle cx="22.5" cy="32" r="2.9"/>
+    <circle cx="41.5" cy="32" r="2.9"/>
+    <circle cx="13" cy="41.5" r="2.9"/>
+    <circle cx="32" cy="41.5" r="2.9"/>
+    <circle cx="41.5" cy="41.5" r="2.9"/>
+    <circle cx="51" cy="41.5" r="2.9"/>
+    <circle cx="22.5" cy="51" r="2.9"/>
+    <circle cx="32" cy="51" r="2.9"/>
+    <circle cx="41.5" cy="51" r="2.9"/>
+    <circle cx="51" cy="51" r="2.9"/>
+  </g>
+  <g fill="#ffad33">
+    <circle cx="32" cy="13" r="3.7"/>
+    <circle cx="41.5" cy="13" r="3.7"/>
+    <circle cx="51" cy="13" r="3.7"/>
+    <circle cx="41.5" cy="22.5" r="3.7"/>
+    <circle cx="51" cy="22.5" r="3.7"/>
+    <circle cx="32" cy="32" r="3.7"/>
+    <circle cx="51" cy="32" r="3.7"/>
+    <circle cx="22.5" cy="41.5" r="3.7"/>
+    <circle cx="13" cy="51" r="3.7"/>
+  </g>
 </svg>

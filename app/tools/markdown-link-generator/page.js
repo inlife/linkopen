@@ -11,7 +11,7 @@ export const metadata = {
         title: 'Markdown Link Generator | LinkOpen',
         description: 'One URL and label in, Markdown, Slack, HTML and reStructuredText links out.',
         url: 'https://linkopen.app/tools/markdown-link-generator',
-        images: ['/preview.png?v=2'],
+        images: ['/brand/preview-1200x630.png'],
     },
 }
 

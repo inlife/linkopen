@@ -2,12 +2,13 @@ import { ImageResponse } from 'next/og'
 import { readFile } from 'fs/promises'
 import path from 'path'
 import { notFound } from 'next/navigation'
-import { BRAND_FILES, FRAME, STORE_ICON } from 'utils/data/brand'
+import { BRAND_FILES, FRAME, PREVIEW, STORE_ICON } from 'utils/data/brand'
 import FONT from 'components/hifi/dot-font'
 
 // The brand kit's images (utils/data/brand.js), drawn once at deploy time in the
-// site's hi-fi look (docs/plans/2026-12-01-hifi-redesign.md): the app icon from
-// app/icon.svg at each size, the store tiles, and the screenshot frame. The font is
+// site's hi-fi look (docs/plans/2026-12-01-hifi-redesign.md): the app icon at each
+// size, the store tiles, the screenshot frame and the link preview. The mark is
+// public/icon.svg, or its 5×5 cut public/favicon.svg at 40 px and below. The font is
 // the site's own, Geist, as TTF files beside this folder with its licence (next/og
 // can't read the WOFF2 files next/font makes).
 //
@@ -36,6 +37,11 @@ const IVORY = `linear-gradient(180deg, ${C.ivoryHi}, ${C.ivory} 40%, ${C.ivoryLo
 const UNIT_SHADOW = 'inset 0 1px 0 rgba(255,255,255,.95), 0 1px 0 rgba(0,0,0,.06), 0 40px 70px -30px rgba(70,58,36,.45), 0 14px 26px -14px rgba(70,58,36,.3)'
 
 const read = file => readFile(path.join(process.cwd(), 'app', file))
+// The mark at a size: public/icon.svg, or its 5×5 cut public/favicon.svg at 40 px and below
+async function marks() {
+    const [large, small] = await Promise.all(['icon.svg', 'favicon.svg'].map(f => readFile(path.join(process.cwd(), 'public', f))))
+    return size => `data:image/svg+xml;base64,${(size > 40 ? large : small).toString('base64')}`
+}
 
 async function fonts() {
     const weights = [400, 500, 600]
@@ -136,31 +142,21 @@ function Print({ children, size = 12.5, led }) {
     )
 }
 
-// The icon's three shapes (app/icon.svg) without its square, cropped to their box
-function Glyph({ height, color = C.ink }) {
+// The mark and the name, as in the site's header (the mark is 26 px beside 17 px type)
+function Wordmark({ size, mark }) {
+    const m = Math.round(size * 26 / 17)
     return (
-        <svg width={height * 4 / 3} height={height} viewBox="8 10 16 12">
-            <path fill={color} d="M8 11.5C8 10.6716 8.67157 10 9.5 10H13.5C14.3284 10 15 10.6716 15 11.5V12.5C15 13.3284 14.3284 14 13.5 14H9.5C8.67157 14 8 13.3284 8 12.5V11.5Z" />
-            <path fill={color} d="M17 19.5C17 18.6716 17.6716 18 18.5 18H22.5C23.3284 18 24 18.6716 24 19.5V20.5C24 21.3284 23.3284 22 22.5 22H18.5C17.6716 22 17 21.3284 17 20.5V19.5Z" />
-            <path fill={color} d="M14.5 12H17.5C17.7761 12 18 12.2239 18 12.5V19.5C18 19.7761 17.7761 20 17.5 20H14.5C14.2239 20 14 19.7761 14 19.5V12.5C14 12.2239 14.2239 12 14.5 12Z" />
-        </svg>
-    )
-}
-
-// The mark and the name, as in the site's header
-function Wordmark({ size }) {
-    return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: size * 0.7, fontFamily: 'Geist', fontWeight: 600, fontSize: size, letterSpacing: size * -0.01, color: C.ink }}>
-            <Glyph height={size * 0.6} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: size * 10 / 17, fontFamily: 'Geist', fontWeight: 600, fontSize: size, letterSpacing: size * -0.01, color: C.ink }}>
+            <img width={m} height={m} src={mark(m)} alt="" />
             LinkOpen
         </div>
     )
 }
 
-function Icon({ size, svg }) {
+function Icon({ size, mark }) {
     return (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
-            <img width={size} height={size} src={`data:image/svg+xml;base64,${svg.toString('base64')}`} alt="" />
+            <img width={size} height={size} src={mark(size)} alt="" />
         </div>
     )
 }
@@ -168,11 +164,11 @@ function Icon({ size, svg }) {
 const HEADLINE = scheme => ['MAKE ' + scheme, 'LINKS CLICKABLE']
 
 // 440 × 280: the tile is the converter's faceplate, its display showing the headline
-function SmallTile() {
+function SmallTile({ mark }) {
     return (
         <Plate width={440} height={280} round={false} style={{ flexDirection: 'column', justifyContent: 'space-between', padding: '30px 30px 28px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Wordmark size={19} />
+                <Wordmark size={19} mark={mark} />
                 <Print size={11} led={C.power}>Power</Print>
             </div>
             <Display lines={HEADLINE('SLACK://')} width={380} pad={10} />
@@ -205,12 +201,12 @@ function PastedDoc({ width }) {
 }
 
 // 1400 × 560: the converter's faceplate on the wall, beside a monitor showing a shared doc
-function Marquee() {
+function Marquee({ mark }) {
     return (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: 1400, height: 560, padding: '0 48px', backgroundImage: WALL }}>
             <Plate width={780} height={464} style={{ flexDirection: 'column', justifyContent: 'space-between', padding: '34px 36px 38px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <Wordmark size={22} />
+                    <Wordmark size={22} mark={mark} />
                     <div style={{ display: 'flex', gap: 26 }}>
                         <Print led={C.amber}>Signal</Print>
                         <Print led={C.power}>Power</Print>
@@ -232,10 +228,32 @@ function Marquee() {
     )
 }
 
+// 1200 × 630, the link preview: the converter's faceplate edge to edge, its display
+// showing the headline
+function Preview({ mark }) {
+    const { width, height } = PREVIEW
+    return (
+        <Plate width={width} height={height} round={false} seed={2} style={{ flexDirection: 'column', justifyContent: 'space-between', padding: '50px 56px 52px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Wordmark size={30} mark={mark} />
+                <div style={{ display: 'flex', gap: 30 }}>
+                    <Print size={15} led={C.amber}>Signal</Print>
+                    <Print size={15} led={C.power}>Power</Print>
+                </div>
+            </div>
+            <Display lines={HEADLINE('SLACK://')} width={width - 112} pad={14} />
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', fontFamily: 'Geist' }}>
+                <div style={{ display: 'flex', maxWidth: 760, fontSize: 26, lineHeight: 1.35, color: C.ink2 }}>Paste an app link and get an https link that Notion, GitHub and Gmail keep clickable.</div>
+                <Print size={15}>linkopen.app</Print>
+            </div>
+        </Plate>
+    )
+}
+
 // Ivory round a transparent window, in a dark bezel ring, with the name in the
 // wider band below it. The faceplate is drawn as four bands, each painted with
 // its part of one gradient, so the window stays clear.
-function Frame({ scale }) {
+function Frame({ scale, mark }) {
     const s = n => n * scale
     const { width, height, window: w } = FRAME
     const band = (left, top, bw, bh) => ({
@@ -252,7 +270,7 @@ function Frame({ scale }) {
             <div style={band(0, w.top + w.height, width, below)} />
             <div style={{ position: 'absolute', left: s(w.left - ring), top: s(w.top - ring), width: s(w.width + ring * 2), height: s(w.height + ring * 2), border: `${s(ring)}px solid ${C.ring}`, borderRadius: s(14) }} />
             <div style={{ position: 'absolute', display: 'flex', alignItems: 'center', justifyContent: 'space-between', left: s(w.left), top: s(w.top + w.height + ring), width: s(w.width), height: s(below - ring) }}>
-                <Wordmark size={s(20)} />
+                <Wordmark size={s(20)} mark={px => mark(px / scale)} />
                 <Print size={s(12.5)} led={C.power}>linkopen.app</Print>
             </div>
             <Screws width={s(width)} height={s(height)} k={scale} />
@@ -264,20 +282,22 @@ export async function GET(_request, { params }) {
     const { file } = await params
     if (!BRAND_FILES.includes(file)) notFound()
 
+    const mark = await marks()
     if (file === STORE_ICON.file) {
         const { size, art } = STORE_ICON
-        return new ImageResponse(<Icon size={art} svg={await read('icon.svg')} />, { width: size, height: size, headers: CACHE })
+        return new ImageResponse(<Icon size={art} mark={mark} />, { width: size, height: size, headers: CACHE })
     }
     const icon = file.match(/^icon-(\d+)\.png$/)
     if (icon) {
         const size = Number(icon[1])
-        return new ImageResponse(<Icon size={size} svg={await read('icon.svg')} />, { width: size, height: size, headers: CACHE })
+        return new ImageResponse(<Icon size={size} mark={mark} />, { width: size, height: size, headers: CACHE })
     }
 
     const options = { fonts: await fonts(), headers: CACHE }
-    if (file === 'tile-440x280.png') return new ImageResponse(<SmallTile />, { ...options, width: 440, height: 280 })
-    if (file === 'tile-1400x560.png') return new ImageResponse(<Marquee />, { ...options, width: 1400, height: 560 })
+    if (file === 'tile-440x280.png') return new ImageResponse(<SmallTile mark={mark} />, { ...options, width: 440, height: 280 })
+    if (file === 'tile-1400x560.png') return new ImageResponse(<Marquee mark={mark} />, { ...options, width: 1400, height: 560 })
+    if (file === PREVIEW.file) return new ImageResponse(<Preview mark={mark} />, { ...options, width: PREVIEW.width, height: PREVIEW.height })
 
     const { scale } = FRAME.files.find(f => f.file === file)
-    return new ImageResponse(<Frame scale={scale} />, { ...options, width: FRAME.width * scale, height: FRAME.height * scale })
+    return new ImageResponse(<Frame scale={scale} mark={mark} />, { ...options, width: FRAME.width * scale, height: FRAME.height * scale })
 }

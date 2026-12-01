@@ -11,7 +11,7 @@ export const metadata = {
         title: 'Integrations | LinkOpen',
         description: 'Make LinkOpen links from Apple Shortcuts, Raycast, Obsidian, the shell and an HTTP API.',
         url: 'https://linkopen.app/integrations',
-        images: ['/preview.png?v=2'],
+        images: ['/brand/preview-1200x630.png'],
     },
 }
 

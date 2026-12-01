@@ -83,10 +83,10 @@ function Downloads({ files }) {
     )
 }
 
-function Wordmark({ className = '' }) {
+function Wordmark({ className = '', large = false }) {
     return (
         <span className={`flex items-center gap-[.35em] font-semibold tracking-[-.01em] ${className}`}>
-            <Logo className="w-[1.5em] h-[1.5em]" />
+            <Logo className="w-[1.5em] h-[1.5em]" large={large} />
             LinkOpen
         </span>
     )
@@ -120,7 +120,7 @@ export default function BrandPage() {
                     aside={<>
                         <Unit className="overflow-hidden">
                             <div className="grid place-items-center px-8 py-14 sm:py-20">
-                                <Wordmark className="text-[clamp(34px,4.6vw,56px)]" />
+                                <Wordmark className="text-[clamp(34px,4.6vw,56px)]" large />
                             </div>
                             <div className="grid place-items-center px-8 py-10 bg-[linear-gradient(180deg,var(--color-back-hi),var(--color-back))] text-[#ece8df] rounded-b-[16px]">
                                 <Wordmark className="text-[26px]" />
@@ -136,12 +136,13 @@ export default function BrandPage() {
                         </ul>
                     </>}
                 >
-                    <p>The mark is a link drawn in three bars. It sits before the name, set in Geist SemiBold: graphite on ivory, warm white on the back panel. Use it as it is: don’t recolour, rotate or crop it, and give it room.</p>
-                    <p>The app icon carries the mark alone, for stores and directories. The PNG files are drawn from the SVG at each size, with transparent corners.</p>
+                    <p>The mark is an arrow lit on a dot-matrix display, the same screen the site writes on: a link, opened. It sits before the name, set in Geist SemiBold: graphite on ivory, warm white on the back panel. Use it as it is: don’t recolour, rotate or crop it, and give it room.</p>
+                    <p>The app icon carries the mark alone, for stores and directories. At 32 px and below the arrow sits on a coarser 5 × 5 grid so it stays legible; larger, it uses the full 7 × 7 grid. The PNG files are drawn from the two SVGs at each size, with transparent corners.</p>
                     <Downloads files={[
                         ...ICON_SIZES.map(size => ({ href: `/brand/icon-${size}.png`, name: `icon-${size}.png`, note: `${size} × ${size}` })),
                         { href: `/brand/${STORE_ICON.file}`, name: STORE_ICON.file, note: `${STORE_ICON.size} × ${STORE_ICON.size}, the icon at ${STORE_ICON.art} px with transparent space around it, as the Chrome Web Store asks` },
-                        { href: '/favicon.svg', name: 'icon.svg', note: 'any size' },
+                        { href: '/icon.svg', name: 'icon.svg', note: '48 px and up' },
+                        { href: '/favicon.svg', name: 'icon-small.svg', note: '16 to 32 px' },
                     ]} />
                 </Section>
 
