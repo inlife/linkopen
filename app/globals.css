@@ -155,8 +155,9 @@
   .hint.bad { color: #b42318; font-weight: 500; }
   /* The link on its screen, and the orange key beside it */
   .result { margin-top: 2px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; }
-  /* The key takes the height its walls and legends need; a fixed one cut off its front wall */
-  .result .copy { width: 196px; }
+  /* The key keeps the height its walls and legends need (a fixed one cut off its front wall) and
+     doesn't grow with a longer message on the screen; the screen stretches to it when shorter */
+  .result .copy { width: 196px; align-self: center; }
   .result .copy .legend { white-space: nowrap; }
   .options { margin-top: 4px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 32px; padding-inline: 6px; }
   .choice { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }

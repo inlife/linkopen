@@ -113,7 +113,7 @@ in `app/globals.css`, vitest.
 - [ ] **Step 2: CSS** — replace `.converter h1`, `.say`, `.deck`, `.deck .copy` and the
   converter-only phone rules with `.intro`, `.steps`, `.step-label`, `.inlet`, `.hint`, `.try`,
   `.result`, `.options`, `.choice`. Desktop: one column; `.result` is `1fr auto` with the Copy key
-  about 190×110. Phone (≤720 px): the Copy key full width under the display; options wrap.
+  196 px wide at its natural height (about 128 px; 110 cut off its front wall). Phone (≤720 px): the Copy key full width under the display; options wrap.
 - [ ] **Step 3: Check in the dev server** (`hifi-site`, port 3300): type `slack://open`, the
   board's Slack key does not need to work yet; no console errors.
 
