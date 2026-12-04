@@ -125,8 +125,46 @@
   /* Contact sits in the footer; on phones the masthead carries it too */
   .masthead .contact { display: none; }
 
-  /* ── The converter ── */
-  .converter { padding: 26px clamp(18px, 2.6vw, 36px) 30px; display: grid; gap: 18px; }
+  /* ── The converter: three numbered steps on one faceplate (components/home/converter.js) ── */
+  .converter { padding: clamp(30px, 3.2vw, 46px) clamp(20px, 3.4vw, 50px) clamp(30px, 3.2vw, 42px); display: grid; gap: clamp(30px, 3.6vh, 42px); }
+  .intro { display: grid; gap: 14px; }
+  .intro small { font-size: 14px; color: var(--color-graphite-2); }
+  .steps { display: grid; gap: 30px; }
+  /* A step's printed label; its number lights orange, like a lamp, once the step can be done */
+  .step-label { display: flex; align-items: center; gap: 12px; color: var(--color-graphite); transition: color .5s; }
+  .step-label b { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 600; letter-spacing: 0;
+    background: #d9d2c4; color: var(--color-graphite-2); box-shadow: inset 0 1px 2px rgba(0,0,0,.18); transition: background .5s, color .5s, box-shadow .5s; }
+  .step-label b.lit { background: var(--color-orange-key); color: #2a1206; box-shadow: inset 0 1px 0 rgba(255,225,195,.6), 0 0 12px rgba(255,120,30,.45); }
+  .step.waiting .step-label { color: var(--color-label); }
+  /* The field: a light well pressed into the faceplate, the one place to type */
+  .inlet { display: block; width: 100%; margin-top: 12px; padding: 15px 18px; border: 0; border-radius: 10px; font-family: var(--font-mono); font-size: clamp(16px, 1.35vw, 19px); color: var(--color-graphite);
+    background: #fbfaf6; caret-color: var(--color-orange); box-shadow: inset 0 2px 4px rgba(60,50,30,.16), inset 0 0 0 1px rgba(60,50,30,.24), 0 1px 0 rgba(255,255,255,.9); }
+  .inlet::placeholder { color: #75736d; opacity: 1; }
+  .inlet:focus-visible { outline-offset: 2px; }
+  .entry-line:has(.clear) .inlet { padding-right: 52px; }
+  .entry-line .inlet ~ .clear { right: 6px; color: var(--color-label); }
+  .entry-line .inlet ~ .clear:hover { color: var(--color-graphite); }
+  /* Examples that fill the field */
+  .try { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; color: var(--color-graphite-2); }
+  .try > span { margin-right: 4px; }
+  .try button { font-family: var(--font-mono); font-size: 14px; padding: 3px 9px; border-radius: 6px; color: var(--color-graphite); background: rgba(28,29,31,.06); cursor: pointer; transition: background .2s, color .2s; }
+  .try button:hover { background: rgba(28,29,31,.11); }
+  .try button[aria-pressed="true"] { background: var(--color-graphite); color: var(--color-ivory-hi); }
+  .hint { font-size: 14px; line-height: 1.45; color: var(--color-graphite-2); }
+  .hint:not(:empty) { margin-top: 10px; }
+  .hint.bad { color: #b42318; font-weight: 500; }
+  /* The link on its screen, and the orange key beside it */
+  .result { margin-top: 2px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+  .result .copy { width: 196px; height: 112px; }
+  .result .copy .legend { white-space: nowrap; }
+  .options { margin-top: 4px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 32px; padding-inline: 6px; }
+  .choice { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+  .choice .print { margin-right: 2px; }
+  .choice label { position: relative; display: inline-flex; align-items: center; gap: 9px; font-size: 15px; cursor: pointer; }
+  .choice input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+  .choice label:has(input:focus-visible) { outline: 2px solid var(--color-orange); outline-offset: 4px; border-radius: 6px; }
+  .choice label:has(input:disabled) { cursor: default; color: var(--color-graphite-2); }
+  .choice small { font-size: 13.5px; color: var(--color-graphite-2); }
   .strip { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 0 6px; }
   .strip .lamps { display: flex; gap: 26px; }
   .strip .lamps span { display: inline-flex; align-items: center; gap: 9px; }
@@ -140,12 +178,8 @@
   /* A dot-matrix canvas; its height comes from its layout (components/hifi/dot-matrix.js),
      reserved here before the script draws it */
   .dots { display: block; width: 100%; aspect-ratio: var(--ar-wide); }
-  @container (width < 750px) { .dots { aspect-ratio: var(--ar-narrow, var(--ar-wide)); } }
-  .converter h1 { margin: 0; line-height: 0; }
-  .say { display: flex; justify-content: space-between; align-items: baseline; gap: 12px 32px; flex-wrap: wrap; padding: 0 6px; }
-  .say small { font-size: 14px; color: var(--color-graphite-2); }
+  @container (width < 650px) { .dots { aspect-ratio: var(--ar-narrow, var(--ar-wide)); } }
 
-  .deck { display: grid; grid-template-columns: 1fr 190px 170px; gap: 18px; align-items: stretch; }
   /* An LCD: a dark recessed screen in a dark bezel ring; light text, amber for output */
   .lcd { border-radius: 12px; padding: 18px 22px 16px; background: var(--color-lcd); color: var(--color-lcd-ink); position: relative; overflow: hidden;
     box-shadow: inset 0 3px 10px rgba(0,0,0,.9), 0 0 0 10px #2b2c2f, 0 0 0 11px rgba(0,0,0,.35), 0 1px 0 11px rgba(255,255,255,.7); margin: 11px; }
@@ -157,7 +191,6 @@
      is 5.4:1 on the screen (the spike's #4a4b4f was 2.1:1) */
   .entry::placeholder, .inp::placeholder { color: var(--color-lcd-dim); opacity: 1; }
   .lcd:has(.entry:focus-visible) { outline: 2px solid var(--color-orange); outline-offset: 10px; }
-  .lcd .later { margin-top: 14px; }
   .out { display: block; margin-top: 4px; font-family: var(--font-mono); font-size: clamp(13.5px, 1.15vw, 16px); color: var(--color-lcd-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .4s, text-shadow .4s; }
   .out.live { color: var(--color-amber-lit); text-shadow: 0 0 14px rgba(255,170,50,.55); }
   .status { margin-top: 8px; display: flex; justify-content: space-between; gap: 16px; align-items: baseline; font-size: 13.5px; color: var(--color-lcd-soft); min-height: 21px; }
@@ -248,8 +281,6 @@
   .copy:hover .skirt { transform: scale(.99); }
   .copy:active .skirt, .copy[data-pressed] .skirt { transform: scale(.955); }
   .copy[aria-disabled="true"] { cursor: default; }
-  .deck .copy { width: 170px; height: 170px; align-self: center; justify-self: center; }
-  .deck .copy .legend { white-space: nowrap; }
 
   /* Latching transport keys of a tape deck: chunky keys with a front wall, in a dark frame,
      that stay down when pressed */
@@ -317,7 +348,9 @@
   .apps .head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
   .apps .head .more { margin-top: 0; }
   .apps .split { margin-top: clamp(44px, 6vh, 72px); align-items: start; }
-  .apps .board { grid-column: 1 / span 8; }
+  /* The display over the board (components/home/app-board.js), set in as far as the board's case */
+  .apps .console { grid-column: 1 / span 8; display: grid; gap: 20px; }
+  .console .bezel { margin-inline: 9px; }
   /* --cols keys to a row (3 unless set); two on phones, where a last key on its own takes the row */
   .board { margin: 12px; padding: 12px; border-radius: 14px; display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 8px;
     background: linear-gradient(180deg, #737c77, #5f6763);
@@ -577,12 +610,10 @@
 
   @media (max-width: 1080px) {
     .split, .manual, .back .panel, .shell-head { grid-template-columns: 1fr; gap: 44px; }
-    .why .words, .why .monitor, .apps .board, .apps .readme, .manual .heading, .manual dl, .back .invite, .back .jacks,
+    .why .words, .why .monitor, .apps .console, .apps .readme, .manual .heading, .manual dl, .back .invite, .back .jacks,
     .shell-head > :first-child, .shell-head > .unit { grid-column: 1 / -1; }
     .manual .heading { position: static; }
     .readme { max-width: 30rem; }
-    .deck { grid-template-columns: 1fr 1fr; }
-    .lcd.main { grid-column: 1 / -1; }
     .keys { grid-template-columns: repeat(var(--keys-md, 3), 1fr); }
   }
   @media (max-width: 860px) {
@@ -609,8 +640,11 @@
     .masthead { flex-wrap: wrap; padding-block: 20px 14px; }
     .index { width: 100%; justify-content: space-between; }
     .masthead .contact { display: flex; }
-    .converter { padding: 30px 16px 30px; gap: 16px; border-radius: 14px; }
-    .converter .strip { padding: 0 12px; }
+    .converter { padding: 34px 18px 32px; gap: 28px; border-radius: 14px; }
+    .steps { gap: 26px; }
+    .result { grid-template-columns: 1fr; gap: 12px; }
+    .result .copy { width: 100%; height: 96px; }
+    .options { margin-top: 12px; padding-inline: 2px; }
     .strip .model span { display: none; }
     .bezel { padding: 8px; }
     .lcd { padding: 14px 14px 12px; margin: 9px; box-shadow: inset 0 3px 10px rgba(0,0,0,.9), 0 0 0 8px #2b2c2f, 0 0 0 9px rgba(0,0,0,.35), 0 1px 0 9px rgba(255,255,255,.7); }
@@ -621,7 +655,6 @@
     .copy .skirt { --t: 15px; --s: 15px; --b: 15px; }
     .cap { --t: 14px; --s: 14px; --b: 14px; }
     .copy .legend { font-size: 14px; }
-    .deck .copy { width: 146px; height: 146px; }
     .transport { flex-direction: column; align-items: stretch; gap: 10px; }
     .keys { grid-template-columns: 1fr 1fr; }
     .monitor { padding: 26px 22px 30px; }

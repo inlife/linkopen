@@ -17,9 +17,9 @@ import FONT from 'components/hifi/dot-font'
 const PAD = 2
 const GAP = 2
 
-// The home headline: two lines on a wide display, four on a narrow one.
+// The display on the home page's apps board: two lines from 650 px wide, four below that.
 // A line holds (cols - 3) / 6 characters: 16 wide, 11 narrow.
-export const HEADLINE = [{ cols: 100, lines: 2, min: 7.5 }, { cols: 70, lines: 4, min: 0 }]
+export const HEADLINE = [{ cols: 100, lines: 2, min: 6.5 }, { cols: 70, lines: 4, min: 0 }]
 // The sign on the back panel: one line
 export const SIGN = [{ cols: 51, lines: 1, min: 0 }]
 

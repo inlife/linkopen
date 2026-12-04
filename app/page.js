@@ -3,11 +3,12 @@ import Footer from 'components/footer'
 import ToolRows from 'components/tool-rows'
 import Converter from 'components/home/converter'
 import Monitor from 'components/home/monitor'
-import Keycap from 'components/hifi/keycap'
+import AppBoard from 'components/home/app-board'
 import Tuner from 'components/hifi/tuner'
 import { PastedDoc, ReadmeBadge } from 'components/home-fragments'
 
-// `key` names the scheme: the converter presses that keycap down when it's the one typed
+// `key` names the scheme: the board's display (components/home/app-board.js) presses that keycap
+// down when it names the app, or when it's the one typed in the converter
 const APPS = [
     { app: 'Slack', key: 'slack', scheme: 'slack://', opens: 'Channels, DMs and files' },
     { app: 'Obsidian', key: 'obsidian', scheme: 'obsidian://', opens: 'Notes, headings and blocks' },
@@ -123,7 +124,7 @@ export default function HomePage() {
                     </div>
                 </section>
 
-                {/* Apps: a keyboard with one keycap per app, beside a README with badges */}
+                {/* Apps: a display over a keyboard with one keycap per app, beside a README with badges */}
                 <section className="room apps" aria-labelledby="apps-title">
                     <div className="rack">
                         <div className="head">
@@ -134,21 +135,7 @@ export default function HomePage() {
                             </a>
                         </div>
                         <div className="split">
-                            <ul className="board" data-rise>
-                                {APPS.map(a => (
-                                    <li key={a.app}>
-                                        <Keycap
-                                            href="/tools/url-scheme-registry"
-                                            data-scheme={a.key}
-                                            orange={a.key === '*'}
-                                            name={a.app}
-                                            note={a.opens}
-                                            legend={a.scheme}
-                                            led={a.key !== '*'}
-                                        />
-                                    </li>
-                                ))}
-                            </ul>
+                            <AppBoard apps={APPS} />
                             <ReadmeBadge data-rise style={{ '--i': 1 }} />
                         </div>
                     </div>

@@ -105,7 +105,8 @@ doesn't fit (the home key keeps COPY LINK on one line). Classes `.copy`,
 `.copy.ready`, `[data-pressed]`, `[data-flash]`. Props: `label`, `spec` (small line, e.g. "Enter ↵"),
 `glyph` (`'copy'` | `'arrow'`), `ready`, `href` (link) or `onClick`, `press` and `flare` (counters:
 raise `press` when the action starts, `flare` when it worked), `className`, passthrough. Size comes
-from its container (the home deck sets 170×170, the footer 220×136); set width/height on it.
+from its container (the home page's `.result` sets 196×112, full width × 96 on phones; the footer
+220×136); set width/height on it.
 ```jsx
 <CopyKey ready={!!link} label={copied ? 'Copied' : 'Copy link'} spec="Enter ↵" onClick={copy} press={press} flare={flare} className="w-[170px] h-[170px]" />
 ```
@@ -149,11 +150,11 @@ without), `className`, `children` (the label), passthrough.
 Canvas, 5×7 font (A–Z, 0–9, `: / . - + ? ! ,` and space), every dot drawn, lit dots amber with glow,
 column sweep on change. Class `.dots`; put it in `.bezel > .glass` (home) or `.sign > .glass`
 (footer). Props: `lines` (array of lines, or `{ [lineCount]: lines }` when the wording depends on the
-layout), `layouts` (exports `HEADLINE`: 2 lines × 100 columns wide, 4 × 70 below 750px; `SIGN`: 1 ×
+layout), `layouts` (exports `HEADLINE`: 2 lines × 100 columns wide, 4 × 70 below 650px; `SIGN`: 1 ×
 51; custom `[{ cols, lines, min }]`, fixed for the display's life; a line holds `(cols − 3) / 6`
 characters), `sweep` (ms per column of the next change), `startInView` (light up once seen),
-`className`. It is `aria-hidden`: give the same words as text beside it (the home h1 has an `sr-only`
-span).
+`className`. It is `aria-hidden`: give the same words as text beside it, or use it only as decoration
+(the apps board on the home page, whose h2 says it in words).
 ```jsx
 <div className="bezel"><div className="glass"><DotMatrix layouts={[{ cols: 81, lines: 1, min: 0 }]} lines={['OPENING SLACK']} /></div></div>
 ```
@@ -251,7 +252,8 @@ integration's title), `SectionBody` and `SectionAside` (an integration section's
 ## Other classes in the layer
 
 `.bezel`, `.glass` (display housings), `.strip` (a unit's top row: label left, lamps right),
-`.say`, `.deck`, `.converter`, `.monitor`, `.paper`, `.readme`, `.manual` (FAQ as two
+`.converter` (the home page's three steps: `.intro`, `.steps`, `.step-label`, `.inlet`, `.try`,
+`.result`, `.options`, `.choice`), `.console` (the apps board's display over its keys), `.monitor`, `.paper`, `.readme`, `.manual` (FAQ as two
 columns: sticky `.heading` left, `dl` right), `.more` (underlined text link with an arrow), `.back`
 (back panel), `.shell`, `.shell-head`, `.crumbs`, `.bench`.
 
