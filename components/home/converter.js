@@ -2,26 +2,21 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { shouldCompress } from 'utils/codec'
-import { isBlockedUrl, isWebUrl, schemeOf } from 'utils/link-policy'
-import { appName } from 'utils/app-name'
+import { readInput, schemeLabel } from 'utils/link-input'
 import { trackLinkMade } from 'components/site-analytics'
+import { setTypedApp } from 'components/home/typed-app'
+import cx from 'components/hifi/cx'
 import Unit from 'components/hifi/unit'
 import Led from 'components/hifi/led'
 import Lcd from 'components/hifi/lcd'
-import DotMatrix from 'components/hifi/dot-matrix'
-import Knob from 'components/hifi/knob'
 import SlideSwitch from 'components/hifi/slide-switch'
 import CopyKey from 'components/hifi/copy-key'
-import TransportKeys from 'components/hifi/transport-keys'
 
-// The first screen of the home page: the converter as a unit of the stack. The
-// headline is on a dot-matrix display that names the scheme being converted; the
-// field and the link it makes are on an LCD, the knob says what happens on a
-// click, the orange key copies. The output link is shown live, so people see
-// what they copy before they copy it.
-
-// The display cycles through these until there's a real scheme to show
-const SLOTS = ['slack', 'obsidian', 'zoommtg', 'notion', 'figma', 'vscode']
+// The first screen of the home page: the converter as three numbered steps on one faceplate.
+// Paste an app link into the field, copy the https link the screen shows with the orange key,
+// paste it anywhere. A step's number lights once it can be done, so the eye moves down by
+// itself. The dot-matrix display that names the app sits further down, on the apps board
+// (components/home/app-board.js); the converter tells it what's typed.
 
 const EXAMPLES = [
     { label: 'Slack channel', legend: 'slack://', value: 'slack://channel?team=T0001&id=C0001' },
@@ -30,40 +25,14 @@ const EXAMPLES = [
     { label: 'VS Code repo', legend: 'vscode://', value: 'vscode://vscode.git/clone?url=https%3A%2F%2Fgithub.com%2Finlife%2Flinkopen' },
 ]
 
-// The colour the Signal lamp takes for an app it knows
-const COLOURS = {
-    slack: '#e8457c', obsidian: '#9b7bff', zoommtg: '#3d8bff', zoomus: '#3d8bff', vscode: '#2fa8f5',
-    'vscode-insiders': '#2fb36d', notion: '#f2f2f2', figma: '#ff7262', things: '#4f9dff', msteams: '#7b83eb',
-}
-const RED = '#ff5a3c'
+// What happens when someone clicks the link: '1' opens the app right away, '0' asks first
+const MODES = [
+    { value: '1', label: 'Open the app right away' },
+    { value: '0', label: 'Ask first' },
+]
 
-// Same limit as the link API (app/api/link/route.js)
-const MAX_LENGTH = 2048
-
-// What the typed text is, and what the message under the field should say.
-function readInput(url) {
-    if (!url) return { state: 'empty' }
-    if (url.length > MAX_LENGTH) return { state: 'error', message: `That link is ${url.length} characters long. LinkOpen takes up to ${MAX_LENGTH}.` }
-    const scheme = schemeOf(url)
-    // Still typing the scheme itself ("sla", "obsidian"): not wrong yet
-    if (!scheme && /^[a-zA-Z][a-zA-Z0-9+.\-]*$/.test(url)) return { state: 'typing', message: 'Keep going: an app link starts with its scheme and a colon, like slack: or obsidian:.' }
-    if (!scheme) return { state: 'error', message: 'Start with the app’s scheme, like slack:// or obsidian://. Without it the link can’t open an app.' }
-    if (isBlockedUrl(url)) return { state: 'error', message: `${scheme}: links can’t be shared through LinkOpen.` }
-    if (isWebUrl(url)) return { state: 'web', scheme, message: 'This is a website link. People who click it see the address and confirm before they go.' }
-    const name = appName(scheme)
-    return { state: 'app', scheme, message: name ? `Opens in ${name}.` : `Opens the app that handles ${scheme}: links.` }
-}
-
-// The scheme as the display spells it, with the slashes the link has: SLACK://,
-// THINGS:///, SPOTIFY:. APP:// when it wouldn't fit a line of the narrow layout.
-function schemeLabel(scheme, url = '//') {
-    const slashes = url.slice(url.indexOf(':') + 1).match(/^\/{0,3}/)[0]
-    const text = (scheme + ':' + slashes).toUpperCase()
-    return text.length > 11 ? 'APP://' : text
-}
-
-const headline = label => ({ 2: ['MAKE ' + label, 'LINKS CLICKABLE'], 4: ['MAKE', label, 'LINKS', 'CLICKABLE'] })
-const COPIED = { 2: ['COPIED.', 'PASTE ANYWHERE.'], 4: ['COPIED.', 'PASTE', 'ANYWHERE.'] }
+// A step's number, lit once the step can be done. The list numbers the steps for screen readers.
+const Num = ({ n, lit }) => <b className={lit ? 'lit' : undefined} aria-hidden="true">{n}</b>
 
 const ClearIcon = () => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
@@ -73,22 +42,17 @@ const ClearIcon = () => (
 
 export default function Converter() {
     const [url, setUrl] = useState('')
-    const [mode, setMode] = useState('1') // '1' opens the app right away, '0' asks first
+    const [mode, setMode] = useState('1')
     const [shorten, setShorten] = useState(true)
     const [copy, setCopy] = useState('idle') // idle | copied | failed
+    const [copiedLink, setCopiedLink] = useState('')
     const [origin, setOrigin] = useState('https://linkopen.app/')
-    // The display: the scheme it names, the sweep of the next change, and whether it says COPIED
-    const [shown, setShown] = useState(() => schemeLabel(SLOTS[0]))
-    const [sweep, setSweep] = useState(9)
-    const [saysCopied, setSaysCopied] = useState(false)
     // The orange key's press and flare (counters: each step plays once)
     const [press, setPress] = useState(0)
     const [flare, setFlare] = useState(0)
     const inputRef = useRef(null)
     const outputRef = useRef(null)
     const resetTimer = useRef(null)
-    const screenTimer = useRef(null)
-    const hold = useRef(0)
 
     // Prefill from /?url=<encoded link>&mode=manual (see /integrations/prefill-link).
     // Read after mount so the page stays static and needs no Suspense boundary.
@@ -113,38 +77,16 @@ export default function Converter() {
     const link = !ready ? '' : (shorten && compression.useCompression)
         ? origin + 's/' + compression.compressed
         : origin + compression.legacy
+    const copied = !!link && copiedLink === link
 
-    // The display names the scheme of the app link being typed…
-    const typed = info.state === 'app' ? schemeLabel(info.scheme, url) : null
+    // The display on the apps board names the app being typed, and its keycap goes down
+    const typedScheme = info.state === 'app' ? info.scheme : null
+    const typedLabel = typedScheme ? schemeLabel(typedScheme, url) : null
     useEffect(() => {
-        if (!typed) return
-        setShown(typed)
-        setSweep(4)
-    }, [typed])
+        setTypedApp(typedScheme ? { scheme: typedScheme, label: typedLabel } : null)
+    }, [typedScheme, typedLabel])
 
-    // …and cycles through common ones while the field is empty
-    useEffect(() => {
-        let turn = 0
-        const t = setInterval(() => {
-            if (inputRef.current?.value.trim() || performance.now() < hold.current) return
-            turn = (turn + 1) % SLOTS.length
-            setShown(schemeLabel(SLOTS[turn]))
-            setSweep(4)
-        }, 3000)
-        return () => clearInterval(t)
-    }, [])
-
-    // The keycap of the app being typed goes down on the board further down the page
-    useEffect(() => {
-        document.querySelectorAll('.cap[data-scheme]').forEach(cap => {
-            cap.classList.toggle('live', !!link && cap.dataset.scheme === info.scheme)
-        })
-    }, [link, info.scheme])
-
-    useEffect(() => () => {
-        clearTimeout(resetTimer.current)
-        clearTimeout(screenTimer.current)
-    }, [])
+    useEffect(() => () => clearTimeout(resetTimer.current), [])
 
     const flash = (state) => {
         setCopy(state)
@@ -173,68 +115,42 @@ export default function Converter() {
         }
         flash('copied')
         setFlare(n => n + 1)
-        // The display says so, then goes back to the headline
-        hold.current = performance.now() + 2600
-        setSweep(3)
-        setSaysCopied(true)
-        clearTimeout(screenTimer.current)
-        screenTimer.current = setTimeout(() => setSaysCopied(false), 2400)
+        setCopiedLink(link)
     }
 
     const fill = (value) => {
         setUrl(value)
         setCopy('idle')
+        setCopiedLink('')
         inputRef.current?.focus({ preventScroll: true })
     }
 
     const error = info.state === 'error'
-    const message = copy === 'copied'
+    // Problems with what's typed show under the field; what the link does, under the link
+    const fieldMessage = error || info.state === 'typing' ? info.message : ''
+    const linkMessage = copy === 'copied'
         ? 'Copied. Paste it anywhere: Notion, a README, an email.'
         : copy === 'failed'
             ? 'Couldn’t reach the clipboard. The link is selected: press Ctrl+C or ⌘C to copy it.'
-            : info.message || ''
-    const modeNote = isWeb
-        ? 'Website links always ask first.'
-        : linkType === '1' ? 'Opens the app right away.' : 'Asks first, with an Open button.'
+            : ready ? info.message : ''
 
     return (
         <section id="converter" aria-labelledby="hero-title" className="rack scroll-mt-4">
             <Unit className="converter enter">
-                <div className="strip">
-                    <span className="print model"><b>LinkOpen</b> <span>· Link converter</span></span>
-                    <span className="lamps print">
-                        <span>Signal <Led on={!!link} color={link ? COLOURS[info.scheme] : undefined} /></span>
-                        <span>Power <Led power /></span>
-                    </span>
+                <div className="intro">
+                    <h1 id="hero-title" className="heading">Make any app link clickable</h1>
+                    <p className="lede">Paste a link like slack://, obsidian:// or vscode:// and get an https link that Notion, GitHub and Gmail keep clickable.</p>
+                    <small>Free, no account, nothing stored.</small>
                 </div>
 
-                {/* The display draws the headline; screen readers and search engines read the
-                    sentence in the sr-only span instead of words that change every few seconds */}
-                <div className="bezel">
-                    <div className="glass">
-                        <h1 id="hero-title">
-                            <span className="sr-only">Make slack:// links clickable</span>
-                            <DotMatrix lines={saysCopied ? COPIED : headline(shown)} sweep={sweep} />
-                        </h1>
-                    </div>
-                </div>
-
-                <div className="say">
-                    <p className="lede">Paste an app link and get an https link that Notion, GitHub and Gmail keep clickable.</p>
-                    <small>Made in your browser. Free, no account, nothing stored.</small>
-                </div>
-
-                <div className="deck">
-                    <Lcd className="main">
-                        <label className="print" htmlFor="link-input">
-                            Your app link
-                            <Led on={ready || error} color={error ? RED : undefined} />
-                        </label>
+                <ol className="steps">
+                    <li className="step">
+                        <label className="step-label print" htmlFor="link-input"><Num n={1} lit />Paste your app link</label>
                         <div className="entry-line">
                             <input
                                 ref={inputRef}
                                 id="link-input"
-                                className="entry"
+                                className="inlet"
                                 type="text"
                                 inputMode="url"
                                 autoCapitalize="off"
@@ -242,11 +158,11 @@ export default function Converter() {
                                 autoCorrect="off"
                                 spellCheck="false"
                                 autoFocus
-                                placeholder="slack://channel?team=T0001&id=C0001"
+                                placeholder="slack://… or any app link"
                                 value={url}
                                 aria-invalid={error}
-                                aria-describedby="link-message"
-                                onChange={e => { setUrl(e.target.value.trim()); setCopy('idle') }}
+                                aria-describedby="field-message"
+                                onChange={e => { setUrl(e.target.value.trim()); setCopy('idle'); setCopiedLink('') }}
                                 onKeyDown={e => { if (e.key === 'Enter') copyLink() }}
                             />
                             {url && (
@@ -255,50 +171,68 @@ export default function Converter() {
                                 </button>
                             )}
                         </div>
-                        <div className="later">
-                            <div className="print" id="out-label">Your LinkOpen link</div>
-                            <output ref={outputRef} className={link ? 'out live' : 'out'} htmlFor="link-input" aria-labelledby="out-label">
-                                {link || 'appears here as you type'}
-                            </output>
-                            <div className="status">
-                                <div>
-                                    <p id="link-message" aria-live="polite">{message}</p>
-                                    {!canShorten && <p id="shorten-note">This link is already shorter without it.</p>}
-                                </div>
-                                {link && <a href={link} target="_blank" rel="noopener">Open it to test ↗</a>}
-                            </div>
+                        <div className="try" role="group" aria-label="Try an example">
+                            <span aria-hidden="true">Try:</span>
+                            {EXAMPLES.map(e => (
+                                <button key={e.value} type="button" aria-label={`${e.label}, ${e.legend}`} aria-pressed={e.value === url} onClick={() => fill(e.value)}>
+                                    {e.legend}
+                                </button>
+                            ))}
                         </div>
-                    </Lcd>
+                        <p id="field-message" className={cx('hint', error && 'bad')} aria-live="polite">{fieldMessage}</p>
+                    </li>
 
-                    <Knob
-                        checked={linkType === '0'}
-                        onChange={ask => setMode(ask ? '0' : '1')}
-                        label="Ask first, with an Open button"
-                        labels={['Open', 'Ask']}
-                        disabled={isWeb}
-                    >
-                        <p aria-live="polite">{modeNote}</p>
-                        <SlideSwitch
-                            checked={shorten && canShorten}
-                            onChange={setShorten}
-                            label="Shorten the link"
-                            right="Shorten"
-                            disabled={!canShorten}
-                            aria-describedby={canShorten ? undefined : 'shorten-note'}
-                        />
-                    </Knob>
+                    <li className={cx('step', !link && 'waiting')}>
+                        <div className="step-label print" id="out-label"><Num n={2} lit={!!link} />Copy your LinkOpen link</div>
+                        <div className="result">
+                            <Lcd>
+                                <output ref={outputRef} className={link ? 'out live' : 'out'} htmlFor="link-input" aria-labelledby="out-label">
+                                    {link || 'Your link appears here'}
+                                </output>
+                                <div className="status">
+                                    <div>
+                                        <p id="link-message" aria-live="polite">{linkMessage}</p>
+                                        {!canShorten && <p id="shorten-note">This link is already shorter without it.</p>}
+                                    </div>
+                                    {link && <a href={link} target="_blank" rel="noopener">Open it to test ↗</a>}
+                                </div>
+                            </Lcd>
+                            <CopyKey
+                                ready={!!link}
+                                label={copy === 'copied' ? 'Copied' : 'Copy link'}
+                                spec="Enter ↵"
+                                onClick={copyLink}
+                                press={press}
+                                flare={flare}
+                            />
+                        </div>
+                        <div className="options">
+                            <div className="choice" role="radiogroup" aria-labelledby="mode-label" aria-describedby={isWeb ? 'mode-note' : undefined}>
+                                <span className="print" id="mode-label">When someone clicks it</span>
+                                {MODES.map(m => (
+                                    <label key={m.value}>
+                                        <input type="radio" name="mode" value={m.value} checked={linkType === m.value} disabled={isWeb} onChange={() => setMode(m.value)} />
+                                        <Led on={linkType === m.value} />
+                                        {m.label}
+                                    </label>
+                                ))}
+                                {isWeb && <small id="mode-note">Website links always ask first.</small>}
+                            </div>
+                            <SlideSwitch
+                                checked={shorten && canShorten}
+                                onChange={setShorten}
+                                label="Shorten the link"
+                                right="Shorten"
+                                disabled={!canShorten}
+                                aria-describedby={canShorten ? undefined : 'shorten-note'}
+                            />
+                        </div>
+                    </li>
 
-                    <CopyKey
-                        ready={!!link}
-                        label={copy === 'copied' ? 'Copied' : 'Copy link'}
-                        spec="Enter ↵"
-                        onClick={copyLink}
-                        press={press}
-                        flare={flare}
-                    />
-                </div>
-
-                <TransportKeys label="Try an example" keys={EXAMPLES} value={url} onPress={fill} />
+                    <li className={cx('step', !copied && 'waiting')}>
+                        <p className="step-label print"><Num n={3} lit={copied} />Paste it in Notion, GitHub or an email. It stays clickable.</p>
+                    </li>
+                </ol>
             </Unit>
         </section>
     )

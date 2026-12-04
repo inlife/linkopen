@@ -161,7 +161,7 @@ function Icon({ size, mark }) {
     )
 }
 
-const HEADLINE = scheme => ['MAKE ' + scheme, 'LINKS CLICKABLE']
+const HEADLINE = ['MAKE ANY APP LINK', 'CLICKABLE']
 
 // 440 × 280: the tile is the converter's faceplate, its display showing the headline
 function SmallTile({ mark }) {
@@ -171,7 +171,7 @@ function SmallTile({ mark }) {
                 <Wordmark size={19} mark={mark} />
                 <Print size={11} led={C.power}>Power</Print>
             </div>
-            <Display lines={HEADLINE('SLACK://')} width={380} pad={10} />
+            <Display lines={HEADLINE} width={380} pad={10} />
             <div style={{ display: 'flex', fontFamily: 'Geist', fontSize: 14, color: C.ink2 }}>Free, no account, nothing stored.</div>
         </Plate>
     )
@@ -212,7 +212,7 @@ function Marquee({ mark }) {
                         <Print led={C.power}>Power</Print>
                     </div>
                 </div>
-                <Display lines={HEADLINE('OBSIDIAN://')} width={708} />
+                <Display lines={HEADLINE} width={708} />
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontFamily: 'Geist' }}>
                     <div style={{ display: 'flex', fontSize: 23, lineHeight: 1.4, color: C.ink2, maxWidth: 620 }}>Paste an app link and get an https link that Notion, GitHub and Gmail keep clickable.</div>
                     <div style={{ display: 'flex', fontSize: 17, color: C.ink2 }}>Free, no account, nothing stored.</div>
@@ -241,7 +241,7 @@ function Preview({ mark }) {
                     <Print size={15} led={C.power}>Power</Print>
                 </div>
             </div>
-            <Display lines={HEADLINE('SLACK://')} width={width - 112} pad={14} />
+            <Display lines={HEADLINE} width={width - 112} pad={14} />
             <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', fontFamily: 'Geist' }}>
                 <div style={{ display: 'flex', maxWidth: 760, fontSize: 26, lineHeight: 1.35, color: C.ink2 }}>Paste an app link and get an https link that Notion, GitHub and Gmail keep clickable.</div>
                 <Print size={15}>linkopen.app</Print>
