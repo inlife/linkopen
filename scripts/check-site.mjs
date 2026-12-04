@@ -70,6 +70,20 @@ check('legacy /1/ link shows its target', async () => {
     expect(html.includes('things:///add?title=Buy%20milk%20%26%20eggs'), 'target URL missing from the page')
 })
 
+// A legacy link an app decoded on the way: the server merges the slashes of
+// its :// (a 308 to this address), and its query becomes the page's
+check('decoded legacy /1/ link shows its whole target', async () => {
+    const res = await get(BASE + '/1/altstore:/install?url=https%3A%2F%2Fexample.com%2Fapp.ipa')
+    const html = await res.text()
+    expect(res.status === 200, `status ${res.status}`)
+    expect(html.includes('altstore://install?url=https%3A%2F%2Fexample.com%2Fapp.ipa'), 'target URL missing from the page')
+})
+
+check('decoded legacy link keeps the spaces in its query', async () => {
+    const html = await (await get(BASE + '/0/obsidian:/open?vault=My%20Vault&file=Inbox')).text()
+    expect(html.includes('obsidian://open?vault=My%20Vault&amp;file=Inbox'), 'target URL missing from the page')
+})
+
 // Without a scheme the browser reads the target as a path on this site
 for (const path of ['/1/spotify', '/1/' + encodeURIComponent('//example.com')]) {
     check(`link without a scheme is refused: ${path}`, async () => {
@@ -80,7 +94,7 @@ for (const path of ['/1/spotify', '/1/' + encodeURIComponent('//example.com')]) 
 }
 
 // Shared-link addresses never leave as a referrer, even when the link 404s
-for (const path of [SHARED_PATH, LEGACY_PATH, '/1/example:/not/a/page']) {
+for (const path of [SHARED_PATH, LEGACY_PATH, '/s/not/a/page']) {
     check(`referrer policy ${path.slice(0, 40)}`, async () => {
         const res = await get(BASE + path)
         const policy = res.headers.get('referrer-policy')

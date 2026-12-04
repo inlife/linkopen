@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { makeLink, readLink } from './make-link'
+import { legacyTarget, makeLink, readLink } from './make-link'
 import { URL_SCHEMES } from './data/url-schemes'
 import { decode, shouldCompress } from './codec'
 
@@ -103,6 +103,12 @@ describe('readLink', () => {
         expect(readLink('https://linkopen.app/1/https%3A%2F%2Fexample.com')).toEqual({ url: 'https://example.com', mode: 'manual' })
     })
 
+    it('reads links an app decoded on the way', () => {
+        expect(readLink('https://linkopen.app/1/altstore:/install?url=https%3A%2F%2Fexample.com%2Fapp.ipa')).toEqual({ url: 'altstore://install?url=https%3A%2F%2Fexample.com%2Fapp.ipa', mode: 'auto' })
+        expect(readLink('https://linkopen.app/0/obsidian://open?vault=My%20Vault')).toEqual({ url: 'obsidian://open?vault=My%20Vault', mode: 'manual' })
+        expect(readLink('https://linkopen.app/s/1kAHDkPYC4KYM6PAHBJAdgIzADyA/extra')).toBe(null)
+    })
+
     it('reads links on the other hosts that open on linkopen.app', () => {
         for (const host of ['www.linkopen.app', 'shortlink.studio', 'www.shortlink.studio']) {
             expect(readLink(`https://${host}/0/slack%3A%2F%2Fopen`)?.url).toBe('slack://open')
@@ -138,6 +144,30 @@ describe('readLink', () => {
                 const mode = auto && !/^https?:/.test(url) ? 'auto' : 'manual'
                 expect(readLink(makeLink(url, { auto })), url).toEqual({ url, mode })
             }
+        }
+    })
+})
+
+describe('legacyTarget', () => {
+    it('decodes a link as LinkOpen encodes it, and leaves its address query alone', () => {
+        expect(legacyTarget('obsidian%3A%2F%2Fopen%3Fvault%3DMy%2520Vault', '?fbclid=1')).toBe('obsidian://open?vault=My%20Vault')
+        expect(legacyTarget('spotify:track:6rqhFgbbKwnb9MLmUQDhG6')).toBe('spotify:track:6rqhFgbbKwnb9MLmUQDhG6')
+    })
+
+    it('puts back the :// and the query of a link that came decoded', () => {
+        // What the server turns /1/altstore://install?url=… into
+        expect(legacyTarget('altstore:/install', '?url=https%3A%2F%2Fexample.com%2Fapp.ipa')).toBe('altstore://install?url=https%3A%2F%2Fexample.com%2Fapp.ipa')
+        expect(legacyTarget('exampleapp:/show/00000000-0000-4000-8000-000000000000/notes')).toBe('exampleapp://show/00000000-0000-4000-8000-000000000000/notes')
+        expect(legacyTarget('obsidian://open', '?vault=My%20Vault')).toBe('obsidian://open?vault=My%20Vault')
+        expect(legacyTarget('obsidian:/open', '?vault=My+Vault&q=a%2Bb')).toBe('obsidian://open?vault=My%20Vault&q=a%2Bb')
+        expect(legacyTarget('https:/example.com/a/b')).toBe('https://example.com/a/b')
+    })
+
+    it('reads every link makeLink makes the long way', () => {
+        for (const url of URL_SCHEMES.map(s => s.example)) {
+            const link = makeLink(url, { auto: false })
+            const path = new URL(link).pathname
+            if (path.startsWith('/0/')) expect(legacyTarget(path.slice(3), '?ref=x')).toBe(url)
         }
     })
 })

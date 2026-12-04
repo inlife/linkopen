@@ -4,7 +4,7 @@ export async function generateMetadata({ params }) {
     const { url } = await params
     let scheme = ''
     try {
-        scheme = schemeOf(decodeURIComponent(url))
+        scheme = schemeOf(decodeURIComponent(url.join('/')))
     } catch {
         // malformed link; the page shows the invalid view
     }
