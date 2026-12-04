@@ -138,8 +138,8 @@ export default function Converter() {
         <section id="converter" aria-labelledby="hero-title" className="rack scroll-mt-4">
             <Unit className="converter enter">
                 <div className="intro">
-                    <h1 id="hero-title" className="heading">Make slack:// links clickable</h1>
-                    <p className="lede">Paste an app link and get an https link that Notion, GitHub and Gmail keep clickable.</p>
+                    <h1 id="hero-title" className="heading">Make any app link clickable</h1>
+                    <p className="lede">Paste a link like slack://, obsidian:// or vscode:// and get an https link that Notion, GitHub and Gmail keep clickable.</p>
                     <small>Free, no account, nothing stored.</small>
                 </div>
 

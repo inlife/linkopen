@@ -23,7 +23,8 @@ in `app/globals.css`, vitest.
   links always ask first, Shorten and its "already shorter" note, Enter copies, the clipboard
   fallback that selects the link, prefill from `/?url=…&mode=manual`, focus on `#converter`,
   `trackLinkMade`, "Open it to test".
-- The h1 text stays "Make slack:// links clickable", now visible; lede and JSON-LD unchanged.
+- The h1, now visible, says "Make any app link clickable" (changed after the preview: the old
+  "Make slack:// links clickable" read as Slack only); JSON-LD unchanged.
 - Sections below the first screen stay as they are, except that the apps section gets the display.
 - `.entry`, `.status`, `.out`, `.strip`, `.bezel`, `.glass`, `Knob` and `TransportKeys` are used by
   other pages (tools, brand kit, contact, shared-link pages): do not change them; add new classes.
@@ -86,7 +87,7 @@ in `app/globals.css`, vitest.
   `setTypedApp` with the ready app link's scheme and `schemeLabel(scheme, url)`, else `null`.
 
 - [ ] **Step 1: Render** inside the existing `Unit.converter.enter`:
-  - `.intro`: `h1#hero-title.heading` "Make slack:// links clickable", `p.lede` (today's text),
+  - `.intro`: `h1#hero-title.heading` "Make any app link clickable", `p.lede` (naming slack://, obsidian:// and vscode://),
     `small` "Free, no account, nothing stored."
   - `ol.steps`, three `li.step`, each with a printed `.step-label` whose number is a small orange
     disc (`b`), grey while that step waits: step 1 always lit, step 2 lit when there is a link,

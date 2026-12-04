@@ -56,8 +56,8 @@ short pitch beside a one-field form.
 One Unit, top to bottom (desktop):
 
 ```
-Make slack:// links clickable                                   ← h1, Geist, heading size
-Paste an app link and get an https link that Notion, GitHub and Gmail keep clickable.
+Make any app link clickable                                     ← h1, Geist, heading size
+Paste a link like slack://, obsidian:// or vscode:// and get an https link that Notion, …
 Free, no account, nothing stored.                               ← small
 
 1  PASTE YOUR APP LINK
@@ -115,8 +115,11 @@ from `/?url=…&mode=manual`, focus on `#converter`, `trackLinkMade`, "Open it t
 
 ## SEO
 
-The h1 keeps its text, "Make slack:// links clickable", now as visible text instead of a
-screen-reader span beside a canvas. The lede and the JSON-LD don't change.
+The h1 is visible text instead of a screen-reader span beside a canvas. It was to keep
+"Make slack:// links clickable", but on the preview the owner found that it read as a
+service for Slack only, so it says "Make any app link clickable" and the lede names
+slack://, obsidian:// and vscode:// as examples. The brand images' display
+(`app/brand/[file]/route.js`) says the same. The JSON-LD doesn't change.
 
 ## Verification
 
