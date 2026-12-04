@@ -105,8 +105,9 @@ doesn't fit (the home key keeps COPY LINK on one line). Classes `.copy`,
 `.copy.ready`, `[data-pressed]`, `[data-flash]`. Props: `label`, `spec` (small line, e.g. "Enter ↵"),
 `glyph` (`'copy'` | `'arrow'`), `ready`, `href` (link) or `onClick`, `press` and `flare` (counters:
 raise `press` when the action starts, `flare` when it worked), `className`, passthrough. Size comes
-from its container (the home page's `.result` sets 196×112, full width × 96 on phones; the footer
-220×136); set width/height on it.
+from its container (the home page's `.result` sets only the width, 196 px or full width on phones,
+and the key takes the height its walls and legends need, about 128 px; the footer 220×136). Below
+about 128 px (116 on phones) the cap's front wall is cut off.
 ```jsx
 <CopyKey ready={!!link} label={copied ? 'Copied' : 'Copy link'} spec="Enter ↵" onClick={copy} press={press} flare={flare} className="w-[170px] h-[170px]" />
 ```
