@@ -52,29 +52,46 @@ export const INTEGRATIONS = [
         slug: 'apple-shortcuts',
         name: 'Apple Shortcuts',
         group: 'mac',
-        summary: 'A shortcut for iPhone and iPad that turns an app link from the share sheet or the clipboard into an https link.',
-        platforms: 'iPhone and iPad',
+        summary: 'Copy as LinkOpen Link, a shortcut for iPhone, iPad and Mac: share or copy an app link, run it, and the https link is on your clipboard.',
+        platforms: 'iPhone, iPad and Mac',
         sends: API_CALL,
+        install: { label: 'Get it from RoutineHub', url: 'https://routinehub.co/shortcut/27232/' },
         anchors: ['shortcuts'],
         sections: [
             {
-                title: 'Build the shortcut',
+                title: 'Use it',
                 body: [
-                    'It takes an app link from the share sheet, or from the clipboard when nothing was shared, and copies the https link.',
                     {
-                        steps: [
-                            'In the Shortcuts app, create a shortcut. Open its **Details** and turn on **Show in Share Sheet**. An input action appears at the top.',
-                            'In the input action, tap **Any** and keep only text and URLs. Then tap **Continue** in the same action and choose **Get Clipboard**.',
-                            'Add the action that URL-encodes text (search the actions for “encode”) and give it the shortcut’s input.',
-                            'Add a **URL** action: the address shown here, followed by the encoded text from step 3. For links that ask first, add `&mode=manual` at the end.',
-                            'Add **Get Contents of URL**. It calls the URL from step 4 and gets the link back.',
-                            'Add **Copy to Clipboard**.',
+                        list: [
+                            '**Share sheet:** select or share an app link in Safari, Notes, Mail or any other app, tap **Share**, then **Copy as LinkOpen Link**.',
+                            '**Services menu on a Mac:** select an app link in any app, then choose **Services › Copy as LinkOpen Link** from the app menu or the right-click menu. To give it a key, open **System Settings › Keyboard › Keyboard Shortcuts › Services**.',
+                            '**Clipboard:** copy an app link, then run the shortcut from the Shortcuts app, a widget, Siri, Spotlight or the Action button.',
                         ],
                     },
-                    'Use it from the share sheet on a selected app link, or copy an app link and run the shortcut from the Shortcuts app.',
+                    'The https link is on your clipboard, with a “Copied” notification. If what you gave it isn’t an app link, nothing is copied.',
+                ],
+            },
+            {
+                title: 'Install',
+                body: [
+                    {
+                        steps: [
+                            'On your iPhone, iPad or Mac, open the shortcut’s [RoutineHub page](https://routinehub.co/shortcut/27232/) and tap **Get Shortcut**, or open its [iCloud link](https://www.icloud.com/shortcuts/e0871f40587c4df584b04f816b52dc26).',
+                            'Tap **Add Shortcut**. iCloud syncs it to your other devices.',
+                            'On a Mac, open the shortcut’s details and check that **Use as Quick Action** and **Services Menu** are on, so it shows in the Services menu.',
+                        ],
+                    },
+                    'It needs iOS 17 or later on iPhone and iPad.',
+                ],
+            },
+            {
+                title: 'Links that ask first',
+                body: [
+                    'The shortcut makes links that open the app as soon as they’re clicked. For links that show an Open link button first, edit the shortcut and add `&mode=manual` to the end of the address in its **URL** action.',
+                    'The shortcut is small enough to read: it URL-encodes what it gets, sends it to the [LinkOpen API](/integrations/api) and copies the answer.',
                 ],
                 aside: [
-                    { label: 'URL action, step 4', code: 'https://linkopen.app/api/link?url=' },
+                    { label: 'End of the URL action', code: '&mode=manual' },
                 ],
             },
         ],
@@ -152,6 +169,50 @@ esac`,
                 body: [
                     'In Obsidian, open **Settings › Community plugins**, select **Browse** and search for LinkOpen. It also has a page in the [community directory](https://community.obsidian.md/plugins/linkopen).',
                     'The source is at [github.com/inlife/obsidian-linkopen](https://github.com/inlife/obsidian-linkopen).',
+                ],
+            },
+        ],
+    },
+    {
+        slug: 'n8n',
+        name: 'n8n',
+        group: 'automation',
+        summary: 'A community node for n8n that turns app links into LinkOpen links inside a workflow, and reads the app link back out of one.',
+        platforms: 'Self-hosted n8n',
+        sends: 'The link you give it, to the LinkOpen API. Nothing else.',
+        install: { label: 'Get it from npm', url: 'https://www.npmjs.com/package/n8n-nodes-linkopen' },
+        source: 'https://github.com/inlife/linkopen-integrations/tree/main/integrations/n8n',
+        sections: [
+            {
+                title: 'Install',
+                body: [
+                    'The node is on npm as `n8n-nodes-linkopen`. It needs no credentials: the LinkOpen API has no account or key.',
+                    {
+                        steps: [
+                            'n8n installs nodes from npm only when `N8N_UNVERIFIED_PACKAGES_ENABLED` is `true`, and it’s off by default. Set it where you run n8n, then restart n8n.',
+                            'As the owner or an admin, open **Settings › Community Nodes** and select **Install**.',
+                            'Enter `n8n-nodes-linkopen`, tick **I understand the risks of installing unverified code from a public source**, and select **Install**.',
+                        ],
+                    },
+                    'n8n Cloud runs only the community nodes n8n has verified, and LinkOpen’s isn’t verified yet.',
+                ],
+                aside: [
+                    { label: 'npm package', code: 'n8n-nodes-linkopen' },
+                    { label: 'Environment variable', code: 'N8N_UNVERIFIED_PACKAGES_ENABLED=true' },
+                ],
+            },
+            {
+                title: 'Make a link',
+                body: [
+                    'Add the **LinkOpen** node and pick **Make Link**. Map the app link into **App Link** and choose a **Mode**: **Auto** opens the app as soon as the link is clicked, **Manual** shows a page with an Open link button first. Links to websites always come back as manual.',
+                    'The node returns one item for each item it gets, with the LinkOpen link in `link`. Map it into the next node, such as a Slack message, a Notion page or an email.',
+                    '**Decode Link** does the reverse: give it a LinkOpen link in **LinkOpen Link**, and `url` holds the app link inside it.',
+                    'The node also works as a tool for n8n’s AI Agent.',
+                ],
+                aside: [
+                    { label: 'App Link', code: 'obsidian://open?vault=Notes&file=Inbox' },
+                    { response: '{"link":"https://linkopen.app/s/1kAHDkPYC4KYM6PAHBJAdgIzADyA","url":"obsidian://open?vault=Notes&file=Inbox","mode":"auto"}' },
+                    { label: 'The link, in the next node', code: '{{ $json.link }}' },
                 ],
             },
         ],
