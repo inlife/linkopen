@@ -52,6 +52,7 @@ export function legacyTarget(rest, search = '') {
 // /s/[data] and /[type]/[...url] pages read it, or null when it isn't one or
 // its page would show "invalid". mode is what the page does when opened:
 // auto opens the app right away, manual shows an Open link button first.
+// A link with a port other than the default has no page to open.
 export function readLink(link) {
     let parsed
     try {
@@ -59,11 +60,15 @@ export function readLink(link) {
     } catch {
         return null
     }
-    if (!['http:', 'https:'].includes(parsed.protocol) || !LINK_HOSTS.includes(parsed.hostname)) return null
+    if (!['http:', 'https:'].includes(parsed.protocol) || !LINK_HOSTS.includes(parsed.hostname) || parsed.port) return null
+
+    // The path as the page sees it: the server answers a path with // or a
+    // trailing / with a 308 to one without (/1/x/ to /1/x, /s//x to /s/x)
+    const path = parsed.pathname.replace(/\/{2,}/g, '/').replace(/(.)\/$/, '$1')
 
     // /s/<data> is one segment; after /0/ or /1/ the rest of the path is the link
-    const prefix = parsed.pathname.slice(0, 3)
-    const rest = parsed.pathname.slice(3)
+    const prefix = path.slice(0, 3)
+    const rest = path.slice(3)
     let target = null
     try {
         if (prefix === '/s/' && rest && !rest.includes('/')) target = decode(decodeURIComponent(rest))
