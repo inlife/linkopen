@@ -109,17 +109,32 @@ describe('readLink', () => {
         expect(readLink('https://linkopen.app/s/1kAHDkPYC4KYM6PAHBJAdgIzADyA/extra')).toBe(null)
     })
 
+    it('reads a link the way its page opens after the server drops a trailing / or a doubled one', () => {
+        expect(readLink('https://linkopen.app/1/slack%3A%2F%2Fopen/')).toEqual({ url: 'slack://open', mode: 'auto' })
+        expect(readLink('https://linkopen.app/s/1kAHDkPYC4KYM6PAHBJAdgIzADyA/')).toEqual({ url: 'obsidian://open?vault=Notes&file=Inbox', mode: 'auto' })
+        expect(readLink('https://linkopen.app/s//1kAHDkPYC4KYM6PAHBJAdgIzADyA')).toEqual({ url: 'obsidian://open?vault=Notes&file=Inbox', mode: 'auto' })
+        expect(readLink('https://linkopen.app/1/altstore:/install/?url=x')).toEqual({ url: 'altstore://install?url=x', mode: 'auto' })
+        expect(readLink('https://linkopen.app/1/altstore://install')).toEqual({ url: 'altstore://install', mode: 'auto' })
+        expect(readLink('https://linkopen.app/0/https://example.com//a//b/')).toEqual({ url: 'https://example.com/a/b', mode: 'manual' })
+        // The page gets things:/add, so the third slash is gone there too
+        expect(readLink('https://linkopen.app/1/things:///add')).toEqual({ url: 'things://add', mode: 'auto' })
+    })
+
     it('reads links on the other hosts that open on linkopen.app', () => {
         for (const host of ['www.linkopen.app', 'shortlink.studio', 'www.shortlink.studio']) {
             expect(readLink(`https://${host}/0/slack%3A%2F%2Fopen`)?.url).toBe('slack://open')
         }
         expect(readLink('http://linkopen.app/0/slack%3A%2F%2Fopen?ref=x#y')?.url).toBe('slack://open')
+        // The default port is no port at all
+        expect(readLink('https://linkopen.app:443/0/slack%3A%2F%2Fopen')?.url).toBe('slack://open')
     })
 
     it('refuses what the pages would show as invalid, or not open at all', () => {
         for (const link of [
             'https://example.com/s/1kAHDkPYC4KYM6PAHBJAdgIzADyA',
             'https://linkopen.app.example.com/0/slack%3A%2F%2Fopen',
+            'https://linkopen.app:8443/0/slack%3A%2F%2Fopen',
+            'http://linkopen.app:443/0/slack%3A%2F%2Fopen',
             'ftp://linkopen.app/0/slack%3A%2F%2Fopen',
             'https://linkopen.app/s/zzzz',
             'https://linkopen.app/s/',
