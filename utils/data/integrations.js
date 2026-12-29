@@ -296,6 +296,75 @@ esac`,
         ],
     },
     {
+        slug: 'mcp',
+        name: 'MCP server',
+        group: 'ai',
+        summary: 'Lets Claude, Codex, VS Code and other AI assistants make LinkOpen links, so the app links they write for you stay clickable.',
+        platforms: 'MCP clients, with Node.js 20 or later',
+        sends: 'Nothing about your links, which are made on your computer. It only downloads the list of app link formats from linkopen.app.',
+        install: { label: 'Get it from npm', url: 'https://www.npmjs.com/package/linkopen-mcp' },
+        source: 'https://github.com/inlife/linkopen-integrations/tree/main/integrations/mcp',
+        sections: [
+            {
+                title: 'Ask for a link',
+                body: [
+                    'Once the server is added, ask in your own words:',
+                    {
+                        list: [
+                            '“Write a Slack update that links to my note `obsidian://open?vault=Notes&file=Roadmap`.”',
+                            '“Make a link that opens `src/index.js` at line 12 in VS Code.”',
+                            '“Which app does `https://linkopen.app/1/slack%3A%2F%2Fopen` open?”',
+                        ],
+                    },
+                    'The server also tells the assistant to do this by itself whenever it puts an app link in a message, an issue, a pull request or an email. How well it keeps to that depends on the assistant.',
+                    'It has three tools:',
+                    {
+                        list: [
+                            '`make_link` makes a LinkOpen link from an app link. The link opens the app as soon as it’s clicked, or shows an Open link button first if you ask for that.',
+                            '`decode_link` reads the app link inside a LinkOpen link, without opening it.',
+                            '`list_app_link_formats` lists the link formats of about 30 apps, such as Slack, Zoom and Figma, so the assistant can write a link it doesn’t know.',
+                        ],
+                    },
+                ],
+                aside: [
+                    { label: 'What the assistant gives make_link', code: '{"url":"obsidian://open?vault=Notes&file=Roadmap"}' },
+                    { label: 'What it gets back', code: '{"link":"https://linkopen.app/s/1kAHDkPYC4KYM6PAHAlMBDAJgW2QByA","url":"obsidian://open?vault=Notes&file=Roadmap","mode":"auto"}' },
+                ],
+            },
+            {
+                title: 'Install',
+                body: [
+                    'It needs [Node.js](https://nodejs.org) 20 or later. The server runs on your computer, so it works in desktop apps, editors and terminals, not in an assistant on the web or a phone.',
+                    {
+                        list: [
+                            '**Claude Code, Codex or VS Code:** run its command in a terminal.',
+                            '**Claude Desktop:** open **Settings › Developer › Edit Config**, add the JSON to that file, then quit Claude and open it again.',
+                            '**Grok Build, formerly Cursor:** add the same JSON to `~/.cursor/mcp.json`.',
+                        ],
+                    },
+                    'If the file already has `mcpServers`, add only the `linkopen` part to it.',
+                    'Any other client that runs local servers can start it with `npx -y linkopen-mcp`. It’s also in the [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.inlife/linkopen), as `io.github.inlife/linkopen`.',
+                ],
+                aside: [
+                    { label: 'Claude Code', code: 'claude mcp add linkopen -- npx -y linkopen-mcp' },
+                    { label: 'Codex', code: 'codex mcp add linkopen -- npx -y linkopen-mcp' },
+                    { label: 'VS Code, on macOS and Linux', code: `code --add-mcp '{"name":"linkopen","command":"npx","args":["-y","linkopen-mcp"]}'` },
+                    {
+                        label: 'JSON, for Claude Desktop and others',
+                        code: `{
+  "mcpServers": {
+    "linkopen": {
+      "command": "npx",
+      "args": ["-y", "linkopen-mcp"]
+    }
+  }
+}`,
+                    },
+                ],
+            },
+        ],
+    },
+    {
         slug: 'api',
         name: 'API',
         group: 'build',
