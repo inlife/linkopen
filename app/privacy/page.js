@@ -15,8 +15,10 @@ export const metadata = {
 // Say only what's true, and check it against the code when either changes:
 // utils/analytics.js, utils/link-pattern.js, components/site-analytics.js and
 // next.config.js (analytics),
-// app/api/link/route.js (the API), app/contact/page.js (the form).
-const UPDATED = '30 November 2026'
+// app/api/link/route.js (the API), app/api/slack (the Slack app),
+// app/contact/page.js (the form), and integrations/browser/src in
+// github.com/inlife/linkopen-integrations (the browser extension).
+const UPDATED = '29 December 2026'
 
 const SECTIONS = [
     {
@@ -66,8 +68,20 @@ const SECTIONS = [
         title: 'Integrations',
         body: (
             <>
-                <p>LinkOpen’s plugins, extensions, shortcuts and scripts, listed on the <a href="/integrations">integrations page</a>, collect no analytics and send nothing anywhere, except the app link to the API when they use it.</p>
-                <p>Some, like the <a href="/integrations/obsidian">Obsidian plugin</a>, make links on your device and send nothing at all. Each integration’s page says what it sends.</p>
+                <p>LinkOpen’s plugins, extensions, shortcuts and scripts collect no analytics and send nothing anywhere, except the app link to the API when they use it. The Slack app is the exception, described below.</p>
+                <p>Some, like the <a href="/integrations/obsidian">Obsidian plugin</a>, make links on your device and send nothing at all. Each one on the <a href="/integrations">integrations page</a> has a page that says what it sends.</p>
+                <p>The browser extension uses the link or text you right-click, and what you type into its popup, only to make a LinkOpen link in your browser and put it on your clipboard. It stores nothing and sends nothing. Its use of information received from Google APIs adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
+            </>
+        ),
+    },
+    {
+        id: 'slack',
+        title: 'Slack app',
+        body: (
+            <>
+                <p>When you use <code>/linkopen</code> or <strong>Make links clickable</strong>, Slack sends LinkOpen the text after the command, or the whole message you picked with who wrote it, along with the IDs and names of you, the channel and the workspace. LinkOpen finds the app links in the text, sends the clickable links back to Slack, and forgets the rest. Links posted for everyone show your name as the one who shared them.</p>
+                <p>LinkOpen’s code stores none of it and never logs message text or links. It can’t read your channels. Slack issues an access token when the app is added; LinkOpen discards it. While you add the app, a cookie named <code>slack_state</code> checks that the same browser comes back from Slack. It lasts ten minutes at most.</p>
+                <p>There is nothing stored to export or delete. For questions, write to <a href="mailto:hello@linkopen.app">hello@linkopen.app</a>. To stop using the app, remove it in your workspace’s app settings in Slack.</p>
             </>
         ),
     },
