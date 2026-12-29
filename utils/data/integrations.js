@@ -16,7 +16,8 @@
 //              except the call to the LinkOpen API (see /privacy), so this is either the
 //              API call or nothing.
 //   install    Optional { label, url }: where to get it, usually its store listing. The
-//              label is the button's words: 'Get it from the Raycast Store'.
+//              label is the button's words: 'Get it from the Raycast Store'. A list of
+//              them when it's in several stores.
 //   source     Optional: the URL of its source code.
 //   anchors    Optional: old /integrations#<id> anchors that should open this page.
 //   sections   The page body, in order. Each section is { title, body, aside }:
@@ -360,6 +361,127 @@ esac`,
   }
 }`,
                     },
+                ],
+            },
+        ],
+    },
+    {
+        slug: 'docs-sites',
+        name: 'Docs sites',
+        group: 'chat',
+        summary: 'Plugins for Docusaurus, Astro and VitePress that turn the app links in your Markdown into https links when the site is built.',
+        platforms: 'Docusaurus, Astro and VitePress',
+        sends: 'Nothing. Links are made while your site builds.',
+        install: [
+            { label: 'Get it for Docusaurus or Astro', url: 'https://www.npmjs.com/package/remark-linkopen' },
+            { label: 'Get it for VitePress', url: 'https://www.npmjs.com/package/markdown-it-linkopen' },
+        ],
+        source: 'https://github.com/inlife/linkopen-integrations',
+        sections: [
+            {
+                title: 'What it does',
+                body: [
+                    'Write app links in your Markdown as you do now. When the site is built, the plugin puts a LinkOpen link in place of each one. Your files don’t change.',
+                    'An https link stays clickable where an app link doesn’t: in feeds and emails, and when someone copies the page to Slack, Notion or GitHub.',
+                    'Web, `mailto:` and `tel:` links, code and HTML are left alone.',
+                ],
+                aside: [
+                    { label: 'Your Markdown', code: 'See [the roadmap](obsidian://open?vault=Notes&file=Projects%2FRoadmap).' },
+                    { label: 'The page', code: '<p>See <a href="https://linkopen.app/s/1kAHDkPYC4KYM6PAHAFATmAVlAxhGBSATAGIBKYAhgCYC2pADkA">the roadmap</a>.</p>' },
+                ],
+            },
+            {
+                title: 'Docusaurus',
+                body: [
+                    'Install `remark-linkopen` and add it to `docusaurus.config.js`. Docs, the blog and pages each have their own `remarkPlugins`.',
+                ],
+                aside: [
+                    { label: 'Terminal', code: 'npm install remark-linkopen' },
+                    {
+                        label: 'docusaurus.config.js',
+                        code: `import linkopen from 'remark-linkopen'
+
+const remarkPlugins = [linkopen]
+
+export default {
+  presets: [
+    ['classic', {
+      docs: { remarkPlugins },
+      blog: { remarkPlugins },
+      pages: { remarkPlugins },
+    }],
+  ],
+}`,
+                    },
+                ],
+            },
+            {
+                title: 'Astro',
+                body: [
+                    'In Astro 7, install `remark-linkopen` and Astro’s own Markdown package, which takes the plugin in `astro.config.mjs`.',
+                    'For Astro 6, Astro 7 with the unified processor, or `react-markdown`, the lines are in the [package’s README](https://www.npmjs.com/package/remark-linkopen).',
+                ],
+                aside: [
+                    { label: 'Terminal', code: 'npm install remark-linkopen @astrojs/markdown-satteri' },
+                    {
+                        label: 'astro.config.mjs',
+                        code: `import { satteri } from '@astrojs/markdown-satteri'
+import { defineConfig } from 'astro/config'
+import linkopen from 'remark-linkopen/satteri'
+
+export default defineConfig({
+  markdown: {
+    processor: satteri({
+      mdastPlugins: [linkopen()],
+    }),
+  },
+})`,
+                    },
+                ],
+            },
+            {
+                title: 'VitePress',
+                body: [
+                    'Install `markdown-it-linkopen` and add it to `.vitepress/config.js`. The same `md.use(linkopen)` works on any site built with markdown-it 14 or 15.',
+                ],
+                aside: [
+                    { label: 'Terminal', code: 'npm install markdown-it-linkopen' },
+                    {
+                        label: '.vitepress/config.js',
+                        code: `import linkopen from 'markdown-it-linkopen'
+import { defineConfig } from 'vitepress'
+
+export default defineConfig({
+  markdown: {
+    config: md => md.use(linkopen),
+  },
+})`,
+                    },
+                ],
+            },
+            {
+                title: 'Options',
+                body: [
+                    {
+                        table: {
+                            head: ['Option', 'Default', 'What it does'],
+                            rows: [
+                                ['`auto`', 'true', 'Links open the app as soon as they’re clicked. With `false`, they show a page with an Open link button first.'],
+                                ['`bare`', 'false', 'With `true`, app links written out in the text, such as `obsidian://open?vault=Notes`, become links too.'],
+                            ],
+                        },
+                    },
+                    'To change the links in the Markdown files themselves, use the [GitHub Action](/integrations/github-action).',
+                ],
+                aside: [
+                    {
+                        label: 'Docusaurus',
+                        code: `const remarkPlugins = [
+  [linkopen, { bare: true }],
+]`,
+                    },
+                    { label: 'Astro', code: 'mdastPlugins: [linkopen({ bare: true })]' },
+                    { label: 'VitePress', code: 'md.use(linkopen, { bare: true })' },
                 ],
             },
         ],
