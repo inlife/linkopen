@@ -3,13 +3,15 @@ import DocSection from 'components/doc-section'
 import { IntegrationModules } from 'components/integrations'
 import { GROUPS, INTEGRATIONS, anchorRedirects } from 'utils/data/integrations'
 
+const description = 'Make LinkOpen links from Apple Shortcuts, Raycast, Obsidian, Zotero, VS Code, AI assistants, docs sites, GitHub Actions, the shell or an HTTP API.'
+
 export const metadata = {
     title: 'Integrations',
-    description: 'Make LinkOpen links from the tools you already use: Apple Shortcuts, Raycast, Obsidian, VS Code, the shell, and an HTTP API for everything else.',
+    description,
     alternates: { canonical: '/integrations' },
     openGraph: {
         title: 'Integrations | LinkOpen',
-        description: 'Make LinkOpen links from Apple Shortcuts, Raycast, Obsidian, VS Code, the shell and an HTTP API.',
+        description,
         url: 'https://linkopen.app/integrations',
         images: ['/brand/preview-1200x630.png'],
     },
