@@ -174,6 +174,84 @@ esac`,
         ],
     },
     {
+        slug: 'vscode',
+        name: 'VS Code',
+        group: 'editors',
+        summary: 'An extension that copies an https link to the line you’re on. It stays clickable in Slack, Notion and GitHub, and opens that line in VS Code.',
+        platforms: 'macOS, Windows and Linux',
+        sends: 'Nothing. Links are made on your machine.',
+        install: { label: 'Get it from the VS Code Marketplace', url: 'https://marketplace.visualstudio.com/items?itemName=linkopen.linkopen' },
+        source: 'https://github.com/inlife/linkopen-integrations/tree/main/integrations/vscode',
+        sections: [
+            {
+                title: 'Copy a link to a line',
+                body: [
+                    'Right-click a line, or select a few lines and right-click them, then pick one of two links:',
+                    {
+                        list: [
+                            '**Copy LinkOpen Link to This Line** is for yourself: your notes, tasks or a daily log. It opens the file at that line, or where your selection starts.',
+                            '**Copy LinkOpen Team Link to This Line** is for other people. It opens the line, or all the lines you selected, in their own copy of the project.',
+                        ],
+                    },
+                    'Both are in the Command Palette too: type `LinkOpen` there.',
+                ],
+                aside: [
+                    { image: '/integrations/vscode/menu.webp', alt: 'The right-click menu in VS Code, with Copy LinkOpen Link to This Line and Copy LinkOpen Team Link to This Line under Paste.', width: 1280, height: 800 },
+                ],
+            },
+            {
+                title: 'Links for a team',
+                body: [
+                    'A link to this line holds the file’s full path on your machine. A teammate usually keeps the project somewhere else, so it won’t open for them, and it shows them your folder names.',
+                    'A team link holds the project’s name and the path inside it, so it opens wherever they keep the project. They need VS Code and two more things:',
+                    {
+                        list: [
+                            'This extension. If it’s missing, VS Code offers to install it, then opens the link.',
+                            'The project, or the folder it’s kept in, open in the VS Code window they used last. If it isn’t, the extension says which project to open.',
+                        ],
+                    },
+                    'VS Code asks before it lets the extension open a team link. Tick **Do not ask me again for this extension** to be asked only once.',
+                    'The project’s name comes from the address of the Git remote `origin`, so renamed clones, worktrees and forks match. Without Git, it’s the name of the open folder.',
+                    'The link opens the file as it is in their copy, so on another branch the lines can differ. For code people only need to read, a link from GitHub or GitLab is the better choice.',
+                ],
+                aside: [
+                    { image: '/integrations/vscode/team-link.webp', alt: 'VS Code after opening a team link: utils/codec.js is open with lines 12 to 20 selected.', width: 1280, height: 800 },
+                    { label: 'What a link to this line opens', code: 'vscode://file/Users/you/linkopen/utils/codec.js:12' },
+                    { label: 'What a team link opens', code: 'vscode://linkopen.linkopen/linkopen/utils/codec.js#L12-L20' },
+                    { label: 'The team link itself', code: 'https://linkopen.app/1/vscode%3A%2F%2Flinkopen.linkopen%2Flinkopen%2Futils%2Fcodec.js%23L12-L20' },
+                ],
+            },
+            {
+                title: 'Convert an app link',
+                body: [
+                    'Two more commands turn any app link, such as `obsidian://open?vault=Notes`, into its https link:',
+                    {
+                        list: [
+                            '**Convert Selection to LinkOpen Link** replaces the app link you selected. It’s in the right-click menu when something is selected.',
+                            '**Convert Clipboard to LinkOpen Link** does the same for an app link you copied. Run it from the Command Palette.',
+                        ],
+                    },
+                ],
+                aside: [
+                    { image: '/integrations/vscode/palette.webp', alt: 'The Command Palette in VS Code with LinkOpen typed in, listing the extension’s four commands.', width: 1280, height: 800 },
+                ],
+            },
+            {
+                title: 'Install',
+                body: [
+                    {
+                        steps: [
+                            'In VS Code 1.90 or later, open **Extensions** and search for LinkOpen. It’s also on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=linkopen.linkopen).',
+                            'Select **Install**.',
+                            'Right-click a line and choose **Copy LinkOpen Link to This Line**.',
+                        ],
+                    },
+                    'No keys are set. To add one, open **Keyboard Shortcuts** and search for LinkOpen.',
+                ],
+            },
+        ],
+    },
+    {
         slug: 'n8n',
         name: 'n8n',
         group: 'automation',

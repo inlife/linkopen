@@ -5,11 +5,11 @@ import { GROUPS, INTEGRATIONS, anchorRedirects } from 'utils/data/integrations'
 
 export const metadata = {
     title: 'Integrations',
-    description: 'Make LinkOpen links from the tools you already use: Apple Shortcuts, Raycast, Obsidian, the shell, and an HTTP API for everything else.',
+    description: 'Make LinkOpen links from the tools you already use: Apple Shortcuts, Raycast, Obsidian, VS Code, the shell, and an HTTP API for everything else.',
     alternates: { canonical: '/integrations' },
     openGraph: {
         title: 'Integrations | LinkOpen',
-        description: 'Make LinkOpen links from Apple Shortcuts, Raycast, Obsidian, the shell and an HTTP API.',
+        description: 'Make LinkOpen links from Apple Shortcuts, Raycast, Obsidian, VS Code, the shell and an HTTP API.',
         url: 'https://linkopen.app/integrations',
         images: ['/brand/preview-1200x630.png'],
     },
