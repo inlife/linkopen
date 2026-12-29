@@ -175,6 +175,54 @@ esac`,
         ],
     },
     {
+        slug: 'zotero',
+        name: 'Zotero',
+        group: 'notes',
+        summary: 'A Zotero plugin that copies an https link to any item. It stays clickable in Slack, Notion and email, and opens Zotero with the item selected.',
+        platforms: 'Zotero 8 or newer',
+        sends: 'Nothing. Links are made on your computer.',
+        install: { label: 'Get it from GitHub', url: 'https://github.com/inlife/zotero-linkopen/releases/latest' },
+        source: 'https://github.com/inlife/linkopen-integrations/tree/main/integrations/zotero',
+        sections: [
+            {
+                title: 'Copy a link',
+                body: [
+                    'Right-click an item and choose **Copy LinkOpen Link**. With several items selected it’s **Copy LinkOpen Links**, and you get one link per line.',
+                    'Clicking the link opens Zotero with the item selected. It points to the item; it doesn’t share the item’s file or details.',
+                ],
+                aside: [
+                    { label: 'What the link opens', code: 'zotero://select/library/items/ABCD2345' },
+                    { label: 'The link itself', code: 'https://linkopen.app/1/zotero%3A%2F%2Fselect%2Flibrary%2Fitems%2FABCD2345' },
+                ],
+            },
+            {
+                title: 'Who can open it',
+                body: [
+                    {
+                        list: [
+                            '**An item in My Library** opens for you, on any computer where Zotero syncs with your account.',
+                            '**An item in a group library** opens for everyone in the group. To share an item with someone, put it in a group first.',
+                        ],
+                    },
+                    'Items in feeds have no link, so the command isn’t in their menu.',
+                ],
+            },
+            {
+                title: 'Install',
+                body: [
+                    {
+                        steps: [
+                            'Download `zotero-linkopen.xpi` from the [latest release](https://github.com/inlife/zotero-linkopen/releases/latest). In Firefox, right-click the file and choose **Save Link As…**, or Firefox tries to install it itself.',
+                            'In Zotero, open **Tools › Plugins** and drag the file into that window.',
+                            'Right-click an item and choose **Copy LinkOpen Link**.',
+                        ],
+                    },
+                    'Zotero installs updates by itself.',
+                ],
+            },
+        ],
+    },
+    {
         slug: 'vscode',
         name: 'VS Code',
         group: 'editors',
