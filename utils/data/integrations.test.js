@@ -40,9 +40,9 @@ describe('integrations data', () => {
                 expect(GROUPS.map(g => g.id)).toContain(entry.group)
                 expect(entry.summary.length).toBeLessThanOrEqual(160)
                 expect(entry.sections.length).toBeGreaterThan(0)
-                if (entry.install) {
-                    expect(entry.install.label).toBeTruthy()
-                    expect(entry.install.url).toMatch(/^https:\/\//)
+                for (const { label, url } of [entry.install ?? []].flat()) {
+                    expect(label).toBeTruthy()
+                    expect(url).toMatch(/^https:\/\//)
                 }
                 if (entry.source) expect(entry.source).toMatch(/^https:\/\//)
             })

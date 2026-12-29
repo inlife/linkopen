@@ -54,7 +54,7 @@ export function IntegrationModules({ integrations, anchors = false, wide = false
 }
 
 // Beside the title, like the plate on the back of a unit: where it runs, what it
-// sends, its source; and where to get it, as the orange key.
+// sends, its source; and where to get it, as an orange key per store.
 export function IntegrationFacts({ integration }) {
     const { platforms, sends, install, source } = integration
     return (
@@ -85,16 +85,17 @@ export function IntegrationFacts({ integration }) {
                     </div>
                 )}
             </dl>
-            {install && (
+            {install && [install].flat().map(({ label, url }) => (
                 <CopyKey
-                    href={install.url}
+                    key={url}
+                    href={url}
                     ready
                     glyph="arrow"
-                    label={install.label}
-                    spec={new URL(install.url).host}
+                    label={label}
+                    spec={new URL(url).host}
                     className="mt-7 w-full max-w-[280px] h-[140px] [&_small]:text-[13px]"
                 />
-            )}
+            ))}
         </div>
     )
 }

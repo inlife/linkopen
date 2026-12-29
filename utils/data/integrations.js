@@ -16,7 +16,8 @@
 //              except the call to the LinkOpen API (see /privacy), so this is either the
 //              API call or nothing.
 //   install    Optional { label, url }: where to get it, usually its store listing. The
-//              label is the button's words: 'Get it from the Raycast Store'.
+//              label is the button's words: 'Get it from the Raycast Store'. A list of
+//              them when it's in several stores.
 //   source     Optional: the URL of its source code.
 //   anchors    Optional: old /integrations#<id> anchors that should open this page.
 //   sections   The page body, in order. Each section is { title, body, aside }:
@@ -174,6 +175,54 @@ esac`,
         ],
     },
     {
+        slug: 'zotero',
+        name: 'Zotero',
+        group: 'notes',
+        summary: 'A Zotero plugin that copies an https link to any item. It stays clickable in Slack, Notion and email, and opens Zotero with the item selected.',
+        platforms: 'Zotero 8 or newer',
+        sends: 'Nothing. Links are made on your computer.',
+        install: { label: 'Get it from GitHub', url: 'https://github.com/inlife/zotero-linkopen/releases/latest' },
+        source: 'https://github.com/inlife/linkopen-integrations/tree/main/integrations/zotero',
+        sections: [
+            {
+                title: 'Copy a link',
+                body: [
+                    'Right-click an item and choose **Copy LinkOpen Link**. With several items selected it’s **Copy LinkOpen Links**, and you get one link per line.',
+                    'Clicking the link opens Zotero with the item selected. It points to the item; it doesn’t share the item’s file or details.',
+                ],
+                aside: [
+                    { label: 'What the link opens', code: 'zotero://select/library/items/ABCD2345' },
+                    { label: 'The link itself', code: 'https://linkopen.app/1/zotero%3A%2F%2Fselect%2Flibrary%2Fitems%2FABCD2345' },
+                ],
+            },
+            {
+                title: 'Who can open it',
+                body: [
+                    {
+                        list: [
+                            '**An item in My Library** opens for you, on any computer where Zotero syncs with your account.',
+                            '**An item in a group library** opens for everyone in the group. To share an item with someone, put it in a group first.',
+                        ],
+                    },
+                    'Items in feeds have no link, so the command isn’t in their menu.',
+                ],
+            },
+            {
+                title: 'Install',
+                body: [
+                    {
+                        steps: [
+                            'Download `zotero-linkopen.xpi` from the [latest release](https://github.com/inlife/zotero-linkopen/releases/latest). In Firefox, right-click the file and choose **Save Link As…**, or Firefox tries to install it itself.',
+                            'In Zotero, open **Tools › Plugins** and drag the file into that window.',
+                            'Right-click an item and choose **Copy LinkOpen Link**.',
+                        ],
+                    },
+                    'Zotero installs updates by itself.',
+                ],
+            },
+        ],
+    },
+    {
         slug: 'vscode',
         name: 'VS Code',
         group: 'editors',
@@ -291,6 +340,268 @@ esac`,
                     { label: 'App Link', code: 'obsidian://open?vault=Notes&file=Inbox' },
                     { response: '{"link":"https://linkopen.app/s/1kAHDkPYC4KYM6PAHBJAdgIzADyA","url":"obsidian://open?vault=Notes&file=Inbox","mode":"auto"}' },
                     { label: 'The link, in the next node', code: '{{ $json.link }}' },
+                ],
+            },
+        ],
+    },
+    {
+        slug: 'mcp',
+        name: 'MCP server',
+        group: 'ai',
+        summary: 'Lets Claude, Codex, VS Code and other AI assistants make LinkOpen links, so the app links they write for you stay clickable.',
+        platforms: 'MCP clients, with Node.js 20 or later',
+        sends: 'Nothing about your links, which are made on your computer. It only downloads the list of app link formats from linkopen.app.',
+        install: { label: 'Get it from npm', url: 'https://www.npmjs.com/package/linkopen-mcp' },
+        source: 'https://github.com/inlife/linkopen-integrations/tree/main/integrations/mcp',
+        sections: [
+            {
+                title: 'Ask for a link',
+                body: [
+                    'Once the server is added, ask in your own words:',
+                    {
+                        list: [
+                            '“Write a Slack update that links to my note `obsidian://open?vault=Notes&file=Roadmap`.”',
+                            '“Make a link that opens `src/index.js` at line 12 in VS Code.”',
+                            '“Which app does `https://linkopen.app/1/slack%3A%2F%2Fopen` open?”',
+                        ],
+                    },
+                    'The server also tells the assistant to do this by itself whenever it puts an app link in a message, an issue, a pull request or an email. How well it keeps to that depends on the assistant.',
+                    'It has three tools:',
+                    {
+                        list: [
+                            '`make_link` makes a LinkOpen link from an app link. The link opens the app as soon as it’s clicked, or shows an Open link button first if you ask for that.',
+                            '`decode_link` reads the app link inside a LinkOpen link, without opening it.',
+                            '`list_app_link_formats` lists the link formats of about 30 apps, such as Slack, Zoom and Figma, so the assistant can write a link it doesn’t know.',
+                        ],
+                    },
+                ],
+                aside: [
+                    { label: 'What the assistant gives make_link', code: '{"url":"obsidian://open?vault=Notes&file=Roadmap"}' },
+                    { label: 'What it gets back', code: '{"link":"https://linkopen.app/s/1kAHDkPYC4KYM6PAHAlMBDAJgW2QByA","url":"obsidian://open?vault=Notes&file=Roadmap","mode":"auto"}' },
+                ],
+            },
+            {
+                title: 'Install',
+                body: [
+                    'It needs [Node.js](https://nodejs.org) 20 or later. The server runs on your computer, so it works in desktop apps, editors and terminals, not in an assistant on the web or a phone.',
+                    {
+                        list: [
+                            '**Claude Code, Codex or VS Code:** run its command in a terminal.',
+                            '**Claude Desktop:** open **Settings › Developer › Edit Config**, add the JSON to that file, then quit Claude and open it again.',
+                            '**Grok Build, formerly Cursor:** add the same JSON to `~/.cursor/mcp.json`.',
+                        ],
+                    },
+                    'If the file already has `mcpServers`, add only the `linkopen` part to it.',
+                    'Any other client that runs local servers can start it with `npx -y linkopen-mcp`. It’s also in the [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.inlife/linkopen), as `io.github.inlife/linkopen`.',
+                ],
+                aside: [
+                    { label: 'Claude Code', code: 'claude mcp add linkopen -- npx -y linkopen-mcp' },
+                    { label: 'Codex', code: 'codex mcp add linkopen -- npx -y linkopen-mcp' },
+                    { label: 'VS Code, on macOS and Linux', code: `code --add-mcp '{"name":"linkopen","command":"npx","args":["-y","linkopen-mcp"]}'` },
+                    {
+                        label: 'JSON, for Claude Desktop and others',
+                        code: `{
+  "mcpServers": {
+    "linkopen": {
+      "command": "npx",
+      "args": ["-y", "linkopen-mcp"]
+    }
+  }
+}`,
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        slug: 'docs-sites',
+        name: 'Docs sites',
+        group: 'chat',
+        summary: 'Plugins for Docusaurus, Astro and VitePress that turn the app links in your Markdown into https links when the site is built.',
+        platforms: 'Docusaurus, Astro and VitePress',
+        sends: 'Nothing. Links are made while your site builds.',
+        install: [
+            { label: 'Get it for Docusaurus or Astro', url: 'https://www.npmjs.com/package/remark-linkopen' },
+            { label: 'Get it for VitePress', url: 'https://www.npmjs.com/package/markdown-it-linkopen' },
+        ],
+        source: 'https://github.com/inlife/linkopen-integrations',
+        sections: [
+            {
+                title: 'What it does',
+                body: [
+                    'Write app links in your Markdown as you do now. When the site is built, the plugin puts a LinkOpen link in place of each one. Your files don’t change.',
+                    'An https link stays clickable where an app link doesn’t: in feeds and emails, and when someone copies the page to Slack, Notion or GitHub.',
+                    'Web, `mailto:` and `tel:` links, code and HTML are left alone.',
+                ],
+                aside: [
+                    { label: 'Your Markdown', code: 'See [the roadmap](obsidian://open?vault=Notes&file=Projects%2FRoadmap).' },
+                    { label: 'The page', code: '<p>See <a href="https://linkopen.app/s/1kAHDkPYC4KYM6PAHAFATmAVlAxhGBSATAGIBKYAhgCYC2pADkA">the roadmap</a>.</p>' },
+                ],
+            },
+            {
+                title: 'Docusaurus',
+                body: [
+                    'Install `remark-linkopen` and add it to `docusaurus.config.js`. Docs, the blog and pages each have their own `remarkPlugins`.',
+                ],
+                aside: [
+                    { label: 'Terminal', code: 'npm install remark-linkopen' },
+                    {
+                        label: 'docusaurus.config.js',
+                        code: `import linkopen from 'remark-linkopen'
+
+const remarkPlugins = [linkopen]
+
+export default {
+  presets: [
+    ['classic', {
+      docs: { remarkPlugins },
+      blog: { remarkPlugins },
+      pages: { remarkPlugins },
+    }],
+  ],
+}`,
+                    },
+                ],
+            },
+            {
+                title: 'Astro',
+                body: [
+                    'In Astro 7, install `remark-linkopen` and Astro’s own Markdown package, which takes the plugin in `astro.config.mjs`.',
+                    'For Astro 6, Astro 7 with the unified processor, or `react-markdown`, the lines are in the [package’s README](https://www.npmjs.com/package/remark-linkopen).',
+                ],
+                aside: [
+                    { label: 'Terminal', code: 'npm install remark-linkopen @astrojs/markdown-satteri' },
+                    {
+                        label: 'astro.config.mjs',
+                        code: `import { satteri } from '@astrojs/markdown-satteri'
+import { defineConfig } from 'astro/config'
+import linkopen from 'remark-linkopen/satteri'
+
+export default defineConfig({
+  markdown: {
+    processor: satteri({
+      mdastPlugins: [linkopen()],
+    }),
+  },
+})`,
+                    },
+                ],
+            },
+            {
+                title: 'VitePress',
+                body: [
+                    'Install `markdown-it-linkopen` and add it to `.vitepress/config.js`. The same `md.use(linkopen)` works on any site built with markdown-it 14 or 15.',
+                ],
+                aside: [
+                    { label: 'Terminal', code: 'npm install markdown-it-linkopen' },
+                    {
+                        label: '.vitepress/config.js',
+                        code: `import linkopen from 'markdown-it-linkopen'
+import { defineConfig } from 'vitepress'
+
+export default defineConfig({
+  markdown: {
+    config: md => md.use(linkopen),
+  },
+})`,
+                    },
+                ],
+            },
+            {
+                title: 'Options',
+                body: [
+                    {
+                        table: {
+                            head: ['Option', 'Default', 'What it does'],
+                            rows: [
+                                ['`auto`', 'true', 'Links open the app as soon as they’re clicked. With `false`, they show a page with an Open link button first.'],
+                                ['`bare`', 'false', 'With `true`, app links written out in the text, such as `obsidian://open?vault=Notes`, become links too.'],
+                            ],
+                        },
+                    },
+                    'To change the links in the Markdown files themselves, use the [GitHub Action](/integrations/github-action).',
+                ],
+                aside: [
+                    {
+                        label: 'Docusaurus',
+                        code: `const remarkPlugins = [
+  [linkopen, { bare: true }],
+]`,
+                    },
+                    { label: 'Astro', code: 'mdastPlugins: [linkopen({ bare: true })]' },
+                    { label: 'VitePress', code: 'md.use(linkopen, { bare: true })' },
+                ],
+            },
+        ],
+    },
+    {
+        slug: 'github-action',
+        name: 'GitHub Action',
+        group: 'chat',
+        summary: 'Finds app links in the Markdown a pull request changes, and suggests LinkOpen links that stay clickable on GitHub.',
+        platforms: 'GitHub Actions',
+        sends: 'Nothing to LinkOpen. The action makes the links itself and calls only GitHub’s API.',
+        install: { label: 'Get it from GitHub', url: 'https://github.com/inlife/linkopen-action' },
+        sections: [
+            {
+                title: 'What it does',
+                body: [
+                    'GitHub doesn’t make app links such as `obsidian://` and `slack://` clickable. When a pull request adds one to a Markdown file, the action comments on that line and suggests the LinkOpen link. Press **Commit suggestion** to take it.',
+                    'It reads only the lines the pull request adds or changes, and leaves code, front matter and HTML alone. A line gets its comment once, not again on every push.',
+                ],
+                aside: [
+                    { image: '/integrations/github-action/suggestion.webp', alt: 'A pull request on GitHub: under a line with an obsidian:// and a slack:// link, a comment from github-actions suggests the same line with two linkopen.app links.', width: 1000, height: 972 },
+                ],
+            },
+            {
+                title: 'Set it up',
+                body: [
+                    'Add this workflow to your repository. It needs no checkout step and no token of your own.',
+                    'On a pull request from a fork, GitHub gives the action a read-only token, so it can’t comment. It leaves the links as annotations instead.',
+                ],
+                aside: [
+                    {
+                        label: '.github/workflows/linkopen.yml',
+                        code: `name: LinkOpen
+
+on:
+  pull_request:
+    paths: ['**.md', '**.mdx', '**.markdown']
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: inlife/linkopen-action@v1`,
+                    },
+                ],
+            },
+            {
+                title: 'Commit instead',
+                body: [
+                    'With `mode: commit` the action changes the links itself, in one commit on the pull request’s branch. For that it needs `contents: write`.',
+                    'The [README](https://github.com/inlife/linkopen-action#inputs) has the other inputs. To leave the files as they are and change the links only on your docs site, use a [docs site plugin](/integrations/docs-sites).',
+                ],
+                aside: [
+                    {
+                        label: 'linkopen.yml, from permissions down',
+                        code: `permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: inlife/linkopen-action@v1
+        with:
+          mode: commit`,
+                    },
+                    { image: '/integrations/github-action/commit.webp', alt: 'The action’s commit on GitHub: three app links in try.md replaced with linkopen.app links, the line without links unchanged.', width: 982, height: 814 },
                 ],
             },
         ],
