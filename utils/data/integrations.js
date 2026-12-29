@@ -218,7 +218,7 @@ esac`,
                     { image: '/integrations/vscode/team-link.webp', alt: 'VS Code after opening a team link: utils/codec.js is open with lines 12 to 20 selected.', width: 1280, height: 800 },
                     { label: 'What a link to this line opens', code: 'vscode://file/Users/you/linkopen/utils/codec.js:12' },
                     { label: 'What a team link opens', code: 'vscode://linkopen.linkopen/linkopen/utils/codec.js#L12-L20' },
-                    { response: 'https://linkopen.app/1/vscode%3A%2F%2Flinkopen.linkopen%2Flinkopen%2Futils%2Fcodec.js%23L12-L20' },
+                    { label: 'The team link itself', code: 'https://linkopen.app/1/vscode%3A%2F%2Flinkopen.linkopen%2Flinkopen%2Futils%2Fcodec.js%23L12-L20' },
                 ],
             },
             {
