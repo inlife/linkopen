@@ -487,6 +487,78 @@ export default defineConfig({
         ],
     },
     {
+        slug: 'github-action',
+        name: 'GitHub Action',
+        group: 'chat',
+        summary: 'Finds app links in the Markdown a pull request changes, and suggests LinkOpen links that stay clickable on GitHub.',
+        platforms: 'GitHub Actions',
+        sends: 'Nothing to LinkOpen. The action makes the links itself and calls only GitHub’s API.',
+        install: { label: 'Get it from GitHub', url: 'https://github.com/inlife/linkopen-action' },
+        sections: [
+            {
+                title: 'What it does',
+                body: [
+                    'GitHub doesn’t make app links such as `obsidian://` and `slack://` clickable. When a pull request adds one to a Markdown file, the action comments on that line and suggests the LinkOpen link. Press **Commit suggestion** to take it.',
+                    'It reads only the lines the pull request adds or changes, and leaves code, front matter and HTML alone. A line gets its comment once, not again on every push.',
+                ],
+                aside: [
+                    { image: '/integrations/github-action/suggestion.webp', alt: 'A pull request on GitHub: under a line with an obsidian:// and a slack:// link, a comment from github-actions suggests the same line with two linkopen.app links.', width: 1000, height: 972 },
+                ],
+            },
+            {
+                title: 'Set it up',
+                body: [
+                    'Add this workflow to your repository. It needs no checkout step and no token of your own.',
+                    'On a pull request from a fork, GitHub gives the action a read-only token, so it can’t comment. It leaves the links as annotations instead.',
+                ],
+                aside: [
+                    {
+                        label: '.github/workflows/linkopen.yml',
+                        code: `name: LinkOpen
+
+on:
+  pull_request:
+    paths: ['**.md', '**.mdx', '**.markdown']
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: inlife/linkopen-action@v1`,
+                    },
+                ],
+            },
+            {
+                title: 'Commit instead',
+                body: [
+                    'With `mode: commit` the action changes the links itself, in one commit on the pull request’s branch. For that it needs `contents: write`.',
+                    'The [README](https://github.com/inlife/linkopen-action#inputs) has the other inputs. To leave the files as they are and change the links only on your docs site, use a [docs site plugin](/integrations/docs-sites).',
+                ],
+                aside: [
+                    {
+                        label: 'linkopen.yml, from permissions down',
+                        code: `permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: inlife/linkopen-action@v1
+        with:
+          mode: commit`,
+                    },
+                    { image: '/integrations/github-action/commit.webp', alt: 'The action’s commit on GitHub: three app links in try.md replaced with linkopen.app links, the line without links unchanged.', width: 982, height: 814 },
+                ],
+            },
+        ],
+    },
+    {
         slug: 'api',
         name: 'API',
         group: 'build',
