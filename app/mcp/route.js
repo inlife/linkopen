@@ -21,8 +21,9 @@ function refuseOrigin(request) {
     return originValidationResponse(request, [...localhostAllowedOrigins(), 'tauri.localhost'])
 }
 
-// Only the 2025-03-26 protocol had batches, many messages in one request. The
-// SDK still takes them, and one that cancels its own call never gets an answer.
+// Only the 2025-03-26 protocol had batches, many messages in one request. It
+// wants servers to take them; this one doesn't, on purpose. The SDK does, and
+// one that cancels its own call never gets an answer.
 async function refuseBatch(request) {
     if (request.method !== 'POST' || !(await request.clone().text()).trimStart().startsWith('[')) return null
     return Response.json(
