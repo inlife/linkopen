@@ -563,7 +563,7 @@ export default defineConfig({
         summary: 'Finds app links in the Markdown a pull request changes, and suggests LinkOpen links that stay clickable on GitHub.',
         platforms: 'GitHub Actions',
         sends: 'Nothing to LinkOpen. The action makes the links itself and calls only GitHub’s API.',
-        install: { label: 'Get it from GitHub', url: 'https://github.com/inlife/linkopen-action' },
+        install: { label: 'Get it from the GitHub Marketplace', url: 'https://github.com/marketplace/actions/linkopen-for-markdown' },
         sections: [
             {
                 title: 'What it does',

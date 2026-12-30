@@ -14,7 +14,7 @@ export const SERVER_INFO = {
     name: 'linkopen',
     title: 'LinkOpen',
     // The version of linkopen-mcp these tools match
-    version: '0.1.0',
+    version: '0.1.1',
     websiteUrl: LINK_ORIGIN,
     icons: [{ src: `${LINK_ORIGIN}/brand/icon-256.png`, mimeType: 'image/png', sizes: ['256x256'] }],
 }
