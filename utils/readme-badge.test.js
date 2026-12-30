@@ -42,6 +42,8 @@ describe('badgeForScheme', () => {
         for (const b of BADGES) {
             const file = path.resolve(__dirname, '..', 'public', 'badge', `${b.id}.svg`)
             expect(fs.existsSync(file), file).toBe(true)
+            // A renamed badge needs its file rebuilt: npm run badges
+            expect(fs.readFileSync(file, 'utf8')).toContain(`<title>Open in ${b.name}</title>`)
         }
     })
 })

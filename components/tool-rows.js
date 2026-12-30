@@ -47,7 +47,7 @@ export const TOOL_ROWS = [
     },
     {
         title: 'Put an Open in VS Code badge in a README',
-        text: 'Badges for VS Code, Cursor, Obsidian, Slack, Zoom and more, linked through LinkOpen so GitHub keeps them working.',
+        text: 'Badges for VS Code, Grok Build, Obsidian, Slack, Zoom and more, linked through LinkOpen so GitHub keeps them working.',
         href: '/tools/readme-badge',
         action: 'Make a badge',
         Fragment: BadgeFragment,

@@ -58,9 +58,10 @@ export const URL_SCHEMES = [
         docs: 'https://code.visualstudio.com/docs/configure/command-line',
     },
     {
-        app: 'Cursor',
+        app: 'Grok Build',
         scheme: 'cursor://',
         example: 'cursor://file/Users/me/project/src/index.js',
+        note: 'Called Cursor until November 2026. Its links still start with cursor://.',
     },
     {
         app: 'JetBrains Toolbox',
