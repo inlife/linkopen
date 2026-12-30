@@ -33,17 +33,17 @@ export function PastedDoc(props) {
     )
 }
 
-// A README with "Open in VS Code" and "Open in Cursor" badges, as GitHub shows it.
+// A README with "Open in VS Code" and "Open in Grok Build" badges, as GitHub shows it.
 export function ReadmeBadge(props) {
     return (
-        <figure className="readme" aria-label="A README on GitHub with Open in VS Code and Open in Cursor badges" {...props}>
+        <figure className="readme" aria-label="A README on GitHub with Open in VS Code and Open in Grok Build badges" {...props}>
             <div className="bar">README.md</div>
             <div className="body">
                 <div className="name">linkopen</div>
                 <p>Clone it into your editor in one click:</p>
                 <div className="badges">
                     <img src="/badge/vscode.svg" alt="Open in VS Code" width="110" height="20" />
-                    <img src="/badge/cursor.svg" alt="Open in Cursor" width="100" height="20" />
+                    <img src="/badge/cursor.svg" alt="Open in Grok Build" width="121" height="20" />
                 </div>
                 <p>Each badge is an https LinkOpen link, so GitHub keeps it clickable.</p>
             </div>

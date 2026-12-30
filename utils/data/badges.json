@@ -1,7 +1,7 @@
 [
     { "id": "vscode", "name": "VS Code", "color": "#0065a9", "schemes": ["vscode", "vscode-insiders"] },
     { "id": "obsidian", "name": "Obsidian", "color": "#6c31e3", "schemes": ["obsidian"] },
-    { "id": "cursor", "name": "Cursor", "color": "#000000", "schemes": ["cursor"] },
+    { "id": "cursor", "name": "Grok Build", "color": "#000000", "schemes": ["cursor"] },
     { "id": "slack", "name": "Slack", "color": "#4a154b", "schemes": ["slack"] },
     { "id": "zoom", "name": "Zoom", "color": "#0b5cff", "schemes": ["zoommtg", "zoomus"] },
     { "id": "notion", "name": "Notion", "color": "#000000", "schemes": ["notion"] },
