@@ -1,6 +1,6 @@
 // Smoke test for the live site. Checks that pages load, that every old
 // shortlink.studio link still forwards to the same path on linkopen.app, and
-// that the badge and link API respond correctly.
+// that the badge, link API and MCP server respond correctly.
 //
 //   node scripts/check-site.mjs                 # check production once
 //   node scripts/check-site.mjs --retries 4     # retry failures (right after a deploy)
@@ -8,6 +8,7 @@
 //
 // Exits non-zero if any check fails. Runs in .github/workflows/production-checks.yml.
 
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 import { encode, decode } from '../utils/codec.js'
 
 const args = process.argv.slice(2)
@@ -42,7 +43,7 @@ for (const path of [
     '/integrations/api', '/integrations/obsidian', '/integrations/zotero', '/integrations/vscode', '/integrations/n8n', '/integrations/apple-shortcuts',
     '/integrations/mcp', '/integrations/docs-sites', '/integrations/github-action', '/privacy', '/terms', '/brand',
     '/openapi.json', '/schemes.json', '/brand/icon-128.png', '/brand/tile-440x280.png',
-    '/sitemap.xml', '/robots.txt', '/llms.txt', '/a1cccb780ba2cbcb2e123d0e037f417d.txt',
+    '/.well-known/ai-catalog.json', '/sitemap.xml', '/robots.txt', '/llms.txt', '/a1cccb780ba2cbcb2e123d0e037f417d.txt',
 ]) {
     check(`page ${path}`, async () => {
         const res = await get(BASE + path)
@@ -183,6 +184,23 @@ check('api: javascript: is refused', async () => {
     const res = await api({ url: 'javascript:alert(1)' })
     expect(res.status === 400, `status ${res.status}`)
 })
+
+// MCP server, through the official client. By default it opens with initialize,
+// like the assistants on older protocol versions; 'auto' starts from the newest.
+for (const mode of ['legacy', 'auto']) {
+    check(`mcp: a client connects, lists the tools and makes a link (${mode})`, async () => {
+        const client = new Client({ name: 'check-site', version: '1.0.0' }, { versionNegotiation: { mode } })
+        try {
+            await client.connect(new StreamableHTTPClientTransport(new URL(BASE + '/mcp')))
+            const tools = (await client.listTools()).tools.map(tool => tool.name).join()
+            expect(tools === 'make_link,decode_link,list_app_link_formats', `tools ${tools}`)
+            const { structuredContent } = await client.callTool({ name: 'make_link', arguments: { url: 'slack://open' } })
+            expect(structuredContent?.link === 'https://linkopen.app/1/slack%3A%2F%2Fopen', `made ${JSON.stringify(structuredContent)}`)
+        } finally {
+            await client.close()
+        }
+    })
+}
 
 // Run
 let failed = 0

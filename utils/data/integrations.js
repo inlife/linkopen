@@ -348,9 +348,9 @@ esac`,
         slug: 'mcp',
         name: 'MCP server',
         group: 'ai',
-        summary: 'Lets Claude, Codex, VS Code and other AI assistants make LinkOpen links, so the app links they write for you stay clickable.',
-        platforms: 'MCP clients, with Node.js 20 or later',
-        sends: 'Nothing about your links, which are made on your computer. It only downloads the list of app link formats from linkopen.app.',
+        summary: 'Lets Claude, ChatGPT, Codex, VS Code and other AI assistants make LinkOpen links, so the app links they write for you stay clickable.',
+        platforms: 'MCP clients on the web, computers and phones',
+        sends: 'The links it makes or reads, to linkopen.app, which doesn’t keep them. If you run the server on your computer, nothing about your links.',
         install: { label: 'Get it from npm', url: 'https://www.npmjs.com/package/linkopen-mcp' },
         source: 'https://github.com/inlife/linkopen-integrations/tree/main/integrations/mcp',
         sections: [
@@ -381,12 +381,35 @@ esac`,
                 ],
             },
             {
-                title: 'Install',
+                title: 'Connect it',
                 body: [
-                    'It needs [Node.js](https://nodejs.org) 20 or later. The server runs on your computer, so it works in desktop apps, editors and terminals, not in an assistant on the web or a phone.',
+                    'There’s nothing to install. Give your assistant the address `https://linkopen.app/mcp`. It needs no account and no key.',
                     {
                         list: [
-                            '**Claude Code, Codex or VS Code:** run its command in a terminal.',
+                            '**Claude:** open [Connectors](https://claude.ai/customize/connectors), select **Add**, then **Add custom connector**, and enter the address. It then works on the web, in the desktop app and on your phone. On Team and Enterprise plans, an owner adds it for everyone.',
+                            '**ChatGPT:** open [Plugins](https://chatgpt.com/plugins), select the plus button, then **Add custom MCP server**, and enter a name and the address. Your plan or workspace may not allow this.',
+                            '**VS Code:** run **Chat: Open Customizations** from the Command Palette, select **MCP Servers**, then **Add Server**. Choose **HTTP** and enter the address.',
+                            '**Claude Code, Codex or Grok Build, formerly Cursor:** run its command in a terminal.',
+                        ],
+                    },
+                    'Any other client that connects to remote servers over Streamable HTTP can use the address too.',
+                ],
+                aside: [
+                    { label: 'The address', code: 'https://linkopen.app/mcp' },
+                    { label: 'Claude Code', code: 'claude mcp add --transport http linkopen https://linkopen.app/mcp' },
+                    { label: 'Codex', code: 'codex mcp add linkopen --url https://linkopen.app/mcp' },
+                    { label: 'Grok Build', code: 'grok mcp add --transport http linkopen https://linkopen.app/mcp' },
+                ],
+            },
+            {
+                title: 'Run it on your computer',
+                body: [
+                    'This way links are made on your computer and aren’t sent to linkopen.app. The server only downloads the list of app link formats from there.',
+                    'It needs [Node.js](https://nodejs.org) 20 or later, and works in desktop apps, editors and terminals, not in an assistant on the web or a phone.',
+                    {
+                        list: [
+                            '**Claude Code or Codex:** run its command in a terminal.',
+                            '**VS Code:** add a server as above, but choose **Command (stdio)** and enter `npx -y linkopen-mcp`.',
                             '**Claude Desktop:** open **Settings › Developer › Edit Config**, add the JSON to that file, then quit Claude and open it again.',
                             '**Grok Build, formerly Cursor:** add the same JSON to `~/.cursor/mcp.json`.',
                         ],
@@ -397,7 +420,6 @@ esac`,
                 aside: [
                     { label: 'Claude Code', code: 'claude mcp add linkopen -- npx -y linkopen-mcp' },
                     { label: 'Codex', code: 'codex mcp add linkopen -- npx -y linkopen-mcp' },
-                    { label: 'VS Code, on macOS and Linux', code: `code --add-mcp '{"name":"linkopen","command":"npx","args":["-y","linkopen-mcp"]}'` },
                     {
                         label: 'JSON, for Claude Desktop and others',
                         code: `{

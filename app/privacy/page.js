@@ -15,10 +15,11 @@ export const metadata = {
 // Say only what's true, and check it against the code when either changes:
 // utils/analytics.js, utils/link-pattern.js, components/site-analytics.js and
 // next.config.js (analytics),
-// app/api/link/route.js (the API), app/api/slack (the Slack app),
+// app/api/link/route.js (the API), app/mcp/route.js and utils/mcp-server.js
+// (the MCP server), app/api/slack (the Slack app),
 // app/contact/page.js (the form), and integrations/browser/src in
 // github.com/inlife/linkopen-integrations (the browser extension).
-const UPDATED = '29 December 2026'
+const UPDATED = '30 December 2026'
 
 const SECTIONS = [
     {
@@ -55,11 +56,12 @@ const SECTIONS = [
     },
     {
         id: 'api',
-        title: 'The API',
+        title: 'The API and the MCP server',
         body: (
             <>
                 <p>Integrations and scripts send an app link to <a href="/integrations/api">the API</a> to get its LinkOpen link back. The API works the link out on each request and returns it; LinkOpen’s code doesn’t save or log the app link.</p>
                 <p>So repeated requests are fast, a successful answer may be kept for up to a day in Vercel’s cache and in the cache of whatever made the request.</p>
+                <p>An AI assistant connected to <a href="/integrations/mcp">the MCP server</a> at <code>linkopen.app/mcp</code> sends it the app links to convert and the LinkOpen links to read, plus details some assistants add by themselves, such as the assistant’s name, your language and your rough location. The server uses only the links, and nothing it gets is stored, logged or cached.</p>
             </>
         ),
     },

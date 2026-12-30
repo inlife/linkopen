@@ -68,6 +68,10 @@ export function encode(url, type) {
     return type + safe
 }
 
+// A crafted link of 2,000 characters can unpack to tens of millions. No honest
+// link comes close to this limit: an address holds about 36,000 at most.
+const MAX_DECODED_LENGTH = 100_000
+
 export function decode(data) {
     const type = data.charAt(0)
     const payload = data.slice(1)
@@ -76,7 +80,10 @@ export function decode(data) {
     if (decompressed === null || decompressed === '') {
         throw new Error('Failed to decompress data')
     }
+    // Before the dictionary too, which can make it 30 times longer
+    if (decompressed.length > MAX_DECODED_LENGTH) throw new Error('Link is too long')
     const url = reverseDictionary(decompressed)
+    if (url.length > MAX_DECODED_LENGTH) throw new Error('Link is too long')
     return { url, type }
 }
 
