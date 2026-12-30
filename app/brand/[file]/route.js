@@ -10,7 +10,7 @@ import FONT from 'components/hifi/dot-font'
 // size, the store tiles, the screenshot frame and the link preview. The mark is
 // public/icon.svg, or its 5×5 cut public/favicon.svg at 40 px and below. The font is
 // the site's own, Geist, as TTF files beside this folder with its licence (next/og
-// can't read the WOFF2 files next/font makes).
+// can't read the WOFF2 files there, which app/layout.js gives the pages).
 //
 // The addresses carry no version, so browsers keep a file for a day rather
 // than next/og's default of a year: a changed icon reaches people tomorrow.

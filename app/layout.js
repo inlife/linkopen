@@ -1,21 +1,25 @@
 import './globals.css'
-import { Geist, Geist_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import SiteAnalytics from 'components/site-analytics'
 import Reveal from 'components/reveal'
 
-// Self-hosted at build time by next/font: no render-blocking request to Google.
+// Google Fonts' own Latin files, kept in the repo: next/font/google fetches them on
+// every build, and the build fails when Google answers in a form it can't read.
 // globals.css makes these variables the site's font-sans and font-mono.
-const geist = Geist({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const geist = localFont({
+  src: './brand/fonts/geist-latin.woff2',
+  weight: '400 600',
   display: 'swap',
   variable: '--font-geist-face',
 })
 
-const geistMono = Geist_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
+// No Arial fallback from next/font: it would draw the Cyrillic in a pasted link a third
+// too large. Other alphabets use the system's monospaced font, named in globals.css.
+const geistMono = localFont({
+  src: './brand/fonts/geist-mono-latin.woff2',
+  weight: '400 500',
   display: 'swap',
+  adjustFontFallback: false,
   variable: '--font-geist-mono-face',
 })
 
