@@ -8,17 +8,31 @@ import { createServer } from 'utils/mcp-server'
 
 const handler = createMcpHandler(createServer)
 
-// Pages on any https site may use it, like /api/link, and so may browser
-// extensions: it reads no cookies and has nothing to protect. The MCP
-// specification wants the Origin checked all the same, against DNS rebinding:
-// a plain http page posing as the address of a copy that runs locally.
-const WELCOME_ORIGIN = /^(https|[a-z-]+-extension):\/\//
+// Every answer takes milliseconds. Nobody gets to hold a connection open.
+export const maxDuration = 10
+
+// Anyone may use it, like /api/link: pages, browser extensions and desktop
+// apps. It reads no cookies and has nothing to protect. The MCP specification
+// wants the Origin checked all the same, against DNS rebinding: a plain http
+// page posing as the address of a copy that runs locally. Tauri's apps on
+// Windows have a plain http origin of their own.
+function refuseOrigin(request) {
+    if (!/^http:/i.test(request.headers.get('origin'))) return null
+    return originValidationResponse(request, [...localhostAllowedOrigins(), 'tauri.localhost'])
+}
+
+// Only the 2025-03-26 protocol had batches, many messages in one request. The
+// SDK still takes them, and one that cancels its own call never gets an answer.
+async function refuseBatch(request) {
+    if (request.method !== 'POST' || !(await request.clone().text()).trimStart().startsWith('[')) return null
+    return Response.json(
+        { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Send one message per request' } },
+        { status: 400 },
+    )
+}
 
 async function handle(request) {
-    const refused = WELCOME_ORIGIN.test(request.headers.get('origin'))
-        ? null
-        : originValidationResponse(request, localhostAllowedOrigins())
-    const response = refused ?? await handler.fetch(request)
+    const response = refuseOrigin(request) ?? await refuseBatch(request) ?? await handler.fetch(request)
     response.headers.set('Access-Control-Allow-Origin', '*')
     return response
 }

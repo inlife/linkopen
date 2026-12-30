@@ -98,18 +98,35 @@ describe.each([
 describe('/mcp over HTTP', () => {
     const list = { method: 'tools/list' }
 
-    it('answers pages on any https site, extensions and local pages', async () => {
-        for (const origin of ['https://example.com', 'chrome-extension://abc', 'http://localhost:6274', 'http://127.0.0.1:6274']) {
+    it('answers pages on any https site, extensions, desktop apps and local pages', async () => {
+        for (const origin of [
+            'https://example.com', 'chrome-extension://abc', 'app://obsidian.md', 'vscode-webview://abc', 'null',
+            'http://tauri.localhost', 'http://localhost:6274', 'http://127.0.0.1:6274',
+        ]) {
             const res = await post(list, { Origin: origin })
             expect(res.status, origin).toBe(200)
             expect(res.headers.get('access-control-allow-origin'), origin).toBe('*')
         }
     })
 
-    it('refuses other origins', async () => {
-        for (const origin of ['null', 'http://example.com', 'nonsense']) {
+    it('refuses plain http pages from elsewhere', async () => {
+        for (const origin of ['http://example.com', 'http://localhost.example.com', 'HTTP://example.com']) {
             expect((await post(list, { Origin: origin })).status, origin).toBe(403)
         }
+    })
+
+    // One request could otherwise hold thousands of calls, or a call and its
+    // own cancellation, which left the answer open for good
+    it('refuses batches', async () => {
+        const body = ` [${JSON.stringify({ jsonrpc: '2.0', id: 1, ...list })}]`
+        const res = await send(new Request(URL_MCP, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+            body,
+        }))
+        expect(res.status).toBe(400)
+        expect(res.headers.get('access-control-allow-origin')).toBe('*')
+        expect((await res.json()).error).toEqual({ code: -32600, message: 'Send one message per request' })
     })
 
     it('answers a browser’s preflight', async () => {
